@@ -173,4 +173,51 @@
       el.addEventListener("input", function () { clearError(el); });
     });
   }
+
+  /* ---------- 滚动渐显 ---------- */
+  // 仅对首屏以下的元素添加渐显，避免首屏内容出现闪烁
+  var revealSel = ".card, .plan, .case-card, .value-list .v, .timeline .item, " +
+    ".stat-band > div, .case-metrics .m, .contact-info .ci, .about-grid > div, " +
+    ".case-feature, .form-card, .hero-copy, .hero-visual, .cta-box";
+  var revealEls = document.querySelectorAll(revealSel);
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+    revealEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top >= vh - 1) { el.classList.add("reveal"); io.observe(el); }
+    });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("reveal", "in"); });
+  }
+
+  /* ---------- 回到顶部 + 导航滚动态 ---------- */
+  var backTop = document.createElement("button");
+  backTop.className = "back-top";
+  backTop.setAttribute("aria-label", "回到顶部");
+  backTop.innerHTML = "&#8593;";
+  backTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.body.appendChild(backTop);
+
+  var headerEl = document.querySelector(".site-header");
+  function onScroll() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y > 400) backTop.classList.add("show"); else backTop.classList.remove("show");
+    if (headerEl) {
+      if (y > 10) headerEl.classList.add("scrolled"); else headerEl.classList.remove("scrolled");
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 })();
