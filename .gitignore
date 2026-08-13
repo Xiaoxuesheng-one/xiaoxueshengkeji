@@ -1,0 +1,6 @@
+# Python
+__pycache__/
+*.pyc
+
+# 用户提交的留言数据（含个人信息，不入库）
+data/submissions.json

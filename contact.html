@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>联系我们 · 小学生科技有限公司</title>
+  <meta name="description" content="联系小学生科技，获取 Token 中转站产品方案、技术对接与商务合作支持。" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="logo">小</span>
+        <span>小学生科技<small>Xiaoxuesheng Tech</small></span>
+      </a>
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">首页</a>
+        <a href="about.html">关于我们</a>
+        <a href="products.html">产品服务</a>
+        <a href="news.html">新闻动态</a>
+        <a href="cases.html">客户案例</a>
+        <a href="contact.html">联系我们</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary" href="contact.html">立即咨询</a>
+        <button class="nav-toggle" aria-label="菜单"><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" style="padding-bottom:70px;">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="tag">联系我们</div>
+        <h2 style="font-size:42px;">随时欢迎你的消息</h2>
+        <p style="margin:0 auto;">无论是产品咨询、技术对接还是商务合作，我们都会尽快回复。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section">
+    <div class="container contact-grid">
+      <!-- Info -->
+      <div class="contact-info">
+        <div class="ci">
+          <div class="ic">✉️</div>
+          <div><b>邮箱</b><span>hello@xxs-tech.com</span></div>
+        </div>
+        <div class="ci">
+          <div class="ic">📞</div>
+          <div><b>电话 / 商务</b><span>400-123-4567（工作日 9:00–18:00）</span></div>
+        </div>
+        <div class="ci">
+          <div class="ic">💬</div>
+          <div><b>在线客服</b><span>官网右下角对话窗口，实时响应</span></div>
+        </div>
+        <div class="ci">
+          <div class="ic">📍</div>
+          <div><b>公司地址</b><span>中国·深圳市南山区科技园 · 小学生科技大厦 8F</span></div>
+        </div>
+        <div class="ci">
+          <div class="ic">🌐</div>
+          <div><b>服务热线</b><span>api.xxs-tech.com · 全节点 7×24 在线</span></div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="form-card">
+        <div class="form-ok" id="form-ok"></div>
+        <div class="form-err" id="form-err"></div>
+        <form id="contact-form" novalidate>
+          <div class="row-2">
+            <div class="field">
+              <label for="name">称呼 *</label>
+              <input type="text" id="name" name="name" placeholder="您的姓名或公司" />
+              <div class="err">请填写您的称呼</div>
+            </div>
+            <div class="field">
+              <label for="phone">电话</label>
+              <input type="text" id="phone" name="phone" placeholder="便于回访（选填）" />
+              <div class="err">请填写电话</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">邮箱 *</label>
+            <input type="email" id="email" name="email" placeholder="name@example.com" />
+            <div class="err">请填写正确的邮箱</div>
+          </div>
+
+          <div class="field">
+            <label for="topic">咨询类型</label>
+            <select id="topic" name="topic">
+              <option value="产品咨询">产品咨询</option>
+              <option value="技术对接">技术对接 / API 接入</option>
+              <option value="商务合作">商务合作</option>
+              <option value="企业方案">企业定制方案</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">需求描述 *</label>
+            <textarea id="message" name="message" placeholder="简单描述您的场景、规模或期望，我们会为您匹配合适的方案。"></textarea>
+            <div class="err">请填写您的需求</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">提交留言</button>
+          <p class="form-note">提交即表示同意我们就此次咨询与您联系。我们不会向第三方分享您的信息。</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map（腾讯地图 GL JS，合规代理模式，无需前端密钥） -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">来访路线</div>
+        <h2>找到我们</h2>
+        <p>中国·深圳市南山区科技园 · 小学生科技大厦 8F</p>
+      </div>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-fallback" id="map-fallback">
+          <div class="pin">📍</div>
+          <div>地图加载中…若长时间未显示，请确认网络可访问腾讯地图服务，或在 WorkBuddy 预览中查看。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="cta-box">
+        <h2>想直接体验？</h2>
+        <p>注册即送体验额度，五分钟完成首次模型调用。</p>
+        <a class="btn btn-light" href="products.html">查看产品方案 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <span class="logo">小</span>
+            <span>小学生科技<small>Xiaoxuesheng Tech</small></span>
+          </a>
+          <p class="footer-about">专注 Token 中转服务，为开发者与企业提供稳定、安全、低延迟的 AI 接口接入方案。</p>
+        </div>
+        <div class="footer-col">
+        <h5>导航</h5>
+        <a href="index.html">首页</a>
+        <a href="about.html">关于我们</a>
+        <a href="products.html">产品服务</a>
+        <a href="news.html">新闻动态</a>
+        <a href="cases.html">客户案例</a>
+        <a href="contact.html">联系我们</a>
+      </div>
+        <div class="footer-col">
+          <h5>产品</h5>
+          <a href="products.html">Token 中转</a>
+          <a href="products.html">多模型接入</a>
+          <a href="products.html">用量计费</a>
+          <a href="products.html">企业 SLA</a>
+        </div>
+        <div class="footer-col">
+          <h5>联系</h5>
+          <a href="mailto:hello@xxs-tech.com">hello@xxs-tech.com</a>
+          <a href="tel:4001234567">400-123-4567</a>
+          <a href="contact.html">商务合作</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 小学生科技有限公司 · 保留所有权利</span>
+        <div class="links">
+          <a href="#">隐私政策</a>
+          <a href="#">服务条款</a>
+          <a href="#">ICP备案</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+
+  <!-- 腾讯地图 GL JS（默认代理模式：无需前端密钥；生产环境可替换为自有 Key） -->
+  <script>
+    // 仅在 WorkBuddy 预览环境（占位符已被替换）下注入 serviceHost；
+    // 独立部署时占位符不会被替换，此时跳过注入并直接显示降级提示，避免空白地图。
+    (function () {
+      var port = '__WB_HTTP_PORT__';
+      var secret = '__WB_TMAP_SECRET__';
+      var isPreview = port.indexOf('__WB_') === -1 && secret.indexOf('__WB_') === -1;
+      if (isPreview) {
+        window._TMapSecurityConfig = {
+          serviceHost: 'http://127.0.0.1:' + port + '/_TMapService/_wbt/' + secret
+        };
+      } else {
+        window.__XXS_SKIP_MAP__ = true;
+        var fb = document.getElementById('map-fallback');
+        if (fb) { fb.style.display = 'flex'; }
+      }
+    })();
+  </script>
+  <script
+    src="https://map.qq.com/api/gljs?v=1.exp"
+    onload="initXXSMap()"
+    onerror="var f=document.getElementById('map-fallback');if(f)f.style.display='flex';"></script>
+  <script>
+    function initXXSMap() {
+      var fb = document.getElementById('map-fallback');
+      if (window.__XXS_SKIP_MAP__) { if (fb) fb.style.display = 'flex'; return; }
+      if (typeof TMap === 'undefined') { if (fb) fb.style.display = 'flex'; return; }
+      if (fb) fb.style.display = 'none';
+      var center = new TMap.LatLng(22.5431, 114.0579); // 深圳（GCJ-02 火星坐标）
+      var map = new TMap.Map('map', { zoom: 14, center: center });
+      new TMap.MultiMarker({
+        map: map,
+        geometries: [{ id: 'hq', position: center }]
+      });
+    }
+  </script>
+</body>
+</html>
