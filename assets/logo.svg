@@ -5,30 +5,15 @@
       <stop offset="0.55" stop-color="#6366f1"/>
       <stop offset="1" stop-color="#4f46e5"/>
     </linearGradient>
-    <linearGradient id="xxsArc" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e0e7ff"/>
-      <stop offset="1" stop-color="#ffffff"/>
-    </linearGradient>
   </defs>
 
-  <!-- 圆角方块底座（延续站点品牌渐变） -->
+  <!-- 圆角方块底座（延续品牌） -->
   <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#xxsBg)"/>
   <rect x="6.5" y="6.5" width="115" height="115" rx="25.5" fill="none" stroke="#a5b4fc" stroke-opacity="0.55" stroke-width="2"/>
 
-  <!-- 初心星（希望 / 纯真，与冷色科技形成温度对比） -->
-  <path d="M100,16 L101.9,21.4 L107.6,21.5 L103,25 L104.7,30.5 L100,27.2 L95.3,30.5 L97,25 L92.4,21.5 L98.1,21.4 Z" fill="#fde047"/>
-
-  <!-- 学士帽（小学生 / 初心 / 空杯学习心态） -->
-  <path d="M30,54 L64,42 L98,54 L64,66 Z" fill="#ffffff" fill-opacity="0.96"/>
-  <path d="M46,69 Q64,76 82,69" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="64" cy="42" r="3.2" fill="#ffffff"/>
-
-  <!-- 科技流苏（点亮，强调色青） -->
-  <path d="M64,42 C64,54 80,56 86,62" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="86" cy="62" r="4.2" fill="#22d3ee"/>
-
-  <!-- 中转桥 + 节点（Token 中转基础设施：两端模型，中间我们中转） -->
-  <path d="M24,89 Q64,109 104,89" fill="none" stroke="url(#xxsArc)" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="24" cy="89" r="5" fill="#ffffff"/>
-  <circle cx="104" cy="89" r="5" fill="#ffffff"/>
+  <!-- 几何「小」= 中转枢纽：中央竖(我们) + 左右节点(模型接入/输出) -->
+  <circle cx="48" cy="47" r="8" fill="#ffffff"/>
+  <circle cx="80" cy="47" r="12" fill="#22d3ee" fill-opacity="0.18"/>
+  <circle cx="80" cy="47" r="8" fill="#22d3ee"/>
+  <path d="M64,42 L64,90 Q64,97 57,97" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
