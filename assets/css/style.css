@@ -115,9 +115,7 @@ ul { list-style: none; }
 .brand .logo {
   width: 36px; height: 36px;
   border-radius: 10px;
-  background: var(--grad-primary);
-  display: grid; place-items: center;
-  color: #fff; font-weight: 800; font-size: 18px;
+  display: block;
   box-shadow: 0 6px 16px rgba(99, 102, 241, .4);
 }
 .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--c-text-soft); letter-spacing: .5px; }
