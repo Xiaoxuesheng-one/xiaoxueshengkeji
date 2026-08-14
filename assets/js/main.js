@@ -200,6 +200,90 @@
     revealEls.forEach(function (el) { el.classList.add("reveal", "in"); });
   }
 
+  /* ---------- 模型广场：分类筛选 tab ---------- */
+  var modelTabs = document.querySelector(".model-tabs");
+  if (modelTabs) {
+    var cards = document.querySelectorAll(".model-grid .model-card");
+    // 由卡片内 .model-type 的 class 推断类别，无需在 HTML 上重复标注
+    function typeOf(card) {
+      var t = card.querySelector(".model-type");
+      if (!t) return "closed";
+      var c = t.className;
+      if (c.indexOf("open") > -1) return "open";   // 开源
+      if (c.indexOf("self") > -1) return "domestic"; // 国产
+      return "closed";                               // 闭源
+    }
+    modelTabs.querySelectorAll(".mtab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        modelTabs.querySelectorAll(".mtab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        var type = tab.getAttribute("data-type");
+        cards.forEach(function (card) {
+          var show = type === "all" || typeOf(card) === type;
+          card.style.display = show ? "" : "none";
+        });
+      });
+    });
+  }
+
+  /* ---------- 行业方案详情页（industry.html） ---------- */
+  var indRoot = document.querySelector(".ind-detail");
+  if (indRoot) {
+    var INDUSTRIES = {
+      kefu: { icon: "💬", name: "智能客服", lead: "7×24 多轮应答与工单分流，让有限的人工坐席服务更多客户。",
+        points: ["多轮对话与意图识别，自动应答高频咨询", "工单自动分流与转人工，无缝衔接人工坐席", "知识库 RAG 检索，回答基于企业自有资料", "会话质检与情绪识别，持续提升服务体验"],
+        scenes: ["售前咨询与产品答疑", "订单/物流/售后自助", "工单预处理与摘要"], benefit: "显著降低人工坐席压力，平均响应时间从分钟级降到秒级。" },
+      marketing: { icon: "✍️", name: "内容营销", lead: "文案、脚本、种草图文批量生成，统一计量与限流，让创意规模化。",
+        points: ["多平台文案一键改写与风格统一", "脚本、标题、种草短文批量产出", "结合品牌语调做内容合规校验", "A/B 文案生成与效果对比建议"],
+        scenes: ["社媒图文与小红书种草", "短视频脚本与分镜", "电商详情页与卖点提炼"], benefit: "内容产能成倍提升，单篇成本显著下降。" },
+      edu: { icon: "🎓", name: "智能教育", lead: "个性化讲解与作业辅导，让每个学习者都拥有专属 AI 老师。",
+        points: ["分步骤讲解与错题归因", "根据学情定制练习与讲解节奏", "多模态答疑，支持公式与图示", "内容安全过滤，适合未成年人场景"],
+        scenes: ["K12 作业辅导", "语言学习与口语陪练", "职业培训与考证"], benefit: "让优质讲解可被规模化交付，呼应「小学生也能用大模型」的初心。" },
+      data: { icon: "📊", name: "数据分析", lead: "自然语言查数、自动生成图表与洞察，让业务人员直接用数据说话。",
+        points: ["对话式取数，无需写 SQL", "自动生成图表与可视化报告", "异常检测与归因分析建议", "对接数仓与 BI，权限隔离可控"],
+        scenes: ["经营看板与周报", "用户行为分析", "财务与运营核对"], benefit: "降低用数门槛，决策从「等报表」变为「问一句」。" },
+      retail: { icon: "🛒", name: "电商导购", lead: "商品问答、推荐话术与售后助手，贯穿「逛—买—复购」全链路。",
+        points: ["商品问答与参数对比", "个性化推荐与导购话术", "评价/舆情摘要与卖点提炼", "售后助手自动处理退换与催付"],
+        scenes: ["详情页智能导购", "私域社群运营", "大促客服高峰承接"], benefit: "提升转化与复购，大促期间弹性承接流量高峰。" },
+      rnd: { icon: "💻", name: "研发提效", lead: "代码补全、评审与文档生成，嵌入现有研发工作流不打断心流。",
+        points: ["IDE 内代码补全与单测生成", "MR/PR 自动评审与风险点提示", "接口文档与变更说明自动生成", "私有化部署，代码不出内网"],
+        scenes: ["日常编码与重构", "代码评审与规范检查", "技术文档维护"], benefit: "研发交付节奏更快，重复劳动交给模型。" }
+    };
+    var order = ["kefu", "marketing", "edu", "data", "retail", "rnd"];
+    var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
+    var d = INDUSTRIES[id] || INDUSTRIES.kefu;
+
+    indRoot.querySelector(".ind-ico").textContent = d.icon;
+    indRoot.querySelector("h1").textContent = d.name;
+    var nameEl = indRoot.querySelector(".ind-name");
+    if (nameEl) nameEl.textContent = d.name;
+    indRoot.querySelector("p.lead").textContent = d.lead;
+    document.title = d.name + " · 小学生科技有限公司";
+
+    var ul = indRoot.querySelector(".ind-points");
+    d.points.forEach(function (p) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="ck">✓</span><span>' + p + "</span>";
+      ul.appendChild(li);
+    });
+    var sc = indRoot.querySelector(".ind-scenes");
+    d.scenes.forEach(function (s) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="ck">✓</span><span>' + s + "</span>";
+      sc.appendChild(li);
+    });
+    indRoot.querySelector(".ind-benefit p").textContent = d.benefit;
+
+    var rel = indRoot.querySelector(".ind-related");
+    order.forEach(function (k) {
+      if (k === id) return;
+      var a = document.createElement("a");
+      a.href = "industry.html?id=" + k;
+      a.textContent = INDUSTRIES[k].name;
+      rel.appendChild(a);
+    });
+  }
+
   /* ---------- 回到顶部 + 导航滚动态 ---------- */
   var backTop = document.createElement("button");
   backTop.className = "back-top";

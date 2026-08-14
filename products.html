@@ -94,6 +94,12 @@
         <h2>一站接入 30+ 主流模型</h2>
         <p>与主流大模型厂商保持同步，按需切换、按量计费，无需逐个签约对接。</p>
       </div>
+      <div class="model-tabs">
+        <button class="mtab active" data-type="all">全部</button>
+        <button class="mtab" data-type="closed">闭源</button>
+        <button class="mtab" data-type="domestic">国产</button>
+        <button class="mtab" data-type="open">开源</button>
+      </div>
       <div class="model-grid">
         <div class="model-card">
           <div class="model-head"><span class="model-name">GPT 系列</span><span class="model-type">闭源</span></div>
@@ -176,6 +182,25 @@
         <div class="card"><div class="ic">⚡</div><h3>流式输出</h3><p>原生 SSE 流式转发，打字机效果与首字时延同步优化。</p></div>
         <div class="card"><div class="ic">🛡️</div><h3>内容安全</h3><p>输入输出双重审核，命中策略自动拦截，合规无忧。</p></div>
         <div class="card"><div class="ic">📦</div><h3>批量推理</h3><p>离线批量任务异步队列，大批量调用更省成本、不阻塞。</p></div>
+      </div>
+
+      <p class="matrix-note">各模型族对主流能力的支持情况（<span class="yes">✓ 支持</span> · <span class="no">— 暂不支持</span> · 其他为受限/视版本），供选型参考。</p>
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr><th>能力</th><th>GPT</th><th>Claude</th><th>Gemini</th><th>文心</th><th>通义</th><th>智谱</th><th>豆包</th><th>Kimi</th><th>DeepSeek</th><th>开源</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>函数调用</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th>多模态</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>部分</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td>视权重</td></tr>
+            <tr><th>超长上下文</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>部分</td><td class="yes">✓</td><td class="yes">✓</td><td>部分</td><td class="yes">✓</td><td class="yes">✓</td><td>视部署</td></tr>
+            <tr><th>向量嵌入</th><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th>微调精调</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th>流式输出</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th>内容安全</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>自部署</td></tr>
+            <tr><th>批量推理</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -298,7 +323,7 @@ resp = client.chat.completions.create(
   </section>
 
   <!-- 行业解决方案 -->
-  <section class="section">
+  <section class="section" id="solutions">
     <div class="container">
       <div class="section-head">
         <div class="tag">行业方案</div>
@@ -306,12 +331,12 @@ resp = client.chat.completions.create(
         <p>从对话到决策，把模型能力落到真实业务里。</p>
       </div>
       <div class="grid-3">
-        <div class="card"><div class="ic">💬</div><h3>智能客服</h3><p>7×24 多轮应答与工单分流，显著降低人工坐席压力。</p></div>
-        <div class="card"><div class="ic">✍️</div><h3>内容营销</h3><p>文案、脚本、种草图文批量生成，统一计量与限流。</p></div>
-        <div class="card"><div class="ic">🎓</div><h3>智能教育</h3><p>个性化讲解与作业辅导，让"小学生"也能用上大模型。</p></div>
-        <div class="card"><div class="ic">📊</div><h3>数据分析</h3><p>自然语言查数、自动生成图表与洞察，降低用数门槛。</p></div>
-        <div class="card"><div class="ic">🛒</div><h3>电商导购</h3><p>商品问答、推荐话术与售后助手，提升转化与复购。</p></div>
-        <div class="card"><div class="ic">💻</div><h3>研发提效</h3><p>代码补全、评审与文档生成，嵌入现有研发工作流。</p></div>
+        <a class="card" href="industry.html?id=kefu"><div class="ic">💬</div><h3>智能客服</h3><p>7×24 多轮应答与工单分流，显著降低人工坐席压力。</p></a>
+        <a class="card" href="industry.html?id=marketing"><div class="ic">✍️</div><h3>内容营销</h3><p>文案、脚本、种草图文批量生成，统一计量与限流。</p></a>
+        <a class="card" href="industry.html?id=edu"><div class="ic">🎓</div><h3>智能教育</h3><p>个性化讲解与作业辅导，让"小学生"也能用上大模型。</p></a>
+        <a class="card" href="industry.html?id=data"><div class="ic">📊</div><h3>数据分析</h3><p>自然语言查数、自动生成图表与洞察，降低用数门槛。</p></a>
+        <a class="card" href="industry.html?id=retail"><div class="ic">🛒</div><h3>电商导购</h3><p>商品问答、推荐话术与售后助手，提升转化与复购。</p></a>
+        <a class="card" href="industry.html?id=rnd"><div class="ic">💻</div><h3>研发提效</h3><p>代码补全、评审与文档生成，嵌入现有研发工作流。</p></a>
       </div>
     </div>
   </section>

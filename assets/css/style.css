@@ -831,3 +831,104 @@ ul { list-style: none; }
 .code-card .c-key { color: #818cf8; }
 .code-card .c-str { color: #5eead4; }
 .code-card .c-ok  { color: #86efac; }
+
+/* 行业方案卡片变为可点击链接 */
+a.card { display: block; color: inherit; }
+
+/* ============================================================
+   模型广场筛选 tab
+   ============================================================ */
+.model-tabs {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  margin: 6px 0 34px;
+}
+.mtab {
+  font: inherit; cursor: pointer;
+  padding: 9px 22px; border-radius: 999px;
+  font-size: 14px; font-weight: 600;
+  color: var(--c-text-muted);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--c-border);
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .15s ease;
+}
+.mtab:hover { color: var(--c-text); border-color: rgba(99, 102, 241, .42); }
+.mtab.active {
+  color: #fff;
+  background: var(--grad-primary);
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(99, 102, 241, .32);
+}
+.mtab:active { transform: translateY(1px); }
+
+/* ============================================================
+   能力矩阵 · 支持模型对照表
+   ============================================================ */
+.matrix-note { margin: 38px 0 18px; color: var(--c-text-muted); font-size: 14.5px; }
+.matrix-note .yes { color: #86efac; font-weight: 600; }
+.matrix-note .no { color: #fca5a5; font-weight: 600; }
+.matrix-wrap {
+  overflow-x: auto; border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0));
+}
+.matrix-table {
+  width: 100%; border-collapse: collapse; min-width: 760px;
+  font-size: 14px;
+}
+.matrix-table th, .matrix-table td {
+  padding: 13px 14px; text-align: center;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text-muted);
+}
+.matrix-table thead th {
+  position: sticky; top: 0;
+  background: rgba(17, 21, 46, .96);
+  color: var(--c-text); font-weight: 700; font-size: 13.5px;
+  white-space: nowrap;
+}
+.matrix-table tbody th {
+  text-align: left; color: var(--c-text); font-weight: 600;
+  white-space: nowrap; background: rgba(255, 255, 255, .02);
+}
+.matrix-table tbody tr:hover td,
+.matrix-table tbody tr:hover th { background: rgba(99, 102, 241, .08); }
+.matrix-table td.yes { color: #86efac; font-weight: 700; }
+.matrix-table td.no { color: #fca5a5; font-weight: 700; }
+
+/* ============================================================
+   行业方案二级详情页（industry.html）
+   ============================================================ */
+.ind-hero { padding: 84px 0 60px; position: relative; overflow: hidden; }
+.ind-hero .crumb { color: var(--c-text-soft); font-size: 14px; margin-bottom: 18px; }
+.ind-hero .crumb a { color: var(--c-primary-dark); }
+.ind-hero .crumb a:hover { color: var(--c-text); }
+.ind-hero .ind-ico {
+  width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 30px; margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, .22), rgba(99, 102, 241, .07));
+  border: 1px solid rgba(99, 102, 241, .28);
+}
+.ind-hero h1 { font-size: 40px; letter-spacing: -.6px; line-height: 1.2; margin-bottom: 16px; }
+.ind-hero p.lead { font-size: 17px; color: var(--c-text-muted); max-width: 640px; }
+.ind-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 44px; align-items: start; }
+.ind-block { margin-bottom: 40px; }
+.ind-block h3 {
+  font-size: 20px; font-weight: 700; margin-bottom: 18px;
+  padding-left: 14px; border-left: 3px solid var(--c-primary);
+}
+.ind-list { display: flex; flex-direction: column; gap: 14px; }
+.ind-list li {
+  display: flex; gap: 12px; align-items: flex-start;
+  color: var(--c-text-muted); font-size: 15px; line-height: 1.6;
+}
+.ind-list li .ck { flex: none; color: #86efac; font-weight: 700; }
+.ind-aside .card { margin-bottom: 18px; }
+.ind-aside .card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.ind-aside .card p { font-size: 14px; color: var(--c-text-muted); }
+.ind-related { display: flex; flex-wrap: wrap; gap: 12px; }
+.ind-related a {
+  padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  color: var(--c-text-muted); background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--c-border); transition: color .2s, border-color .2s;
+}
+.ind-related a:hover { color: var(--c-text); border-color: rgba(99, 102, 241, .42); }
