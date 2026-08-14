@@ -759,3 +759,75 @@ ul { list-style: none; }
 
 /* 按钮点击下压反馈 */
 .btn:active { transform: translateY(1px) scale(.98); }
+
+/* ============================================================
+   产品页新增模块（模型广场 / 能力矩阵 / 开发者套件 / 行业方案）
+   ============================================================ */
+
+/* 模型广场卡片 */
+.model-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.model-card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 20px 18px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0));
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.model-card::before {
+  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px;
+  background: var(--grad-primary); opacity: 0; transition: opacity .25s ease;
+}
+.model-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(99, 102, 241, .42);
+  box-shadow: var(--shadow-md);
+}
+.model-card:hover::before { opacity: 1; }
+.model-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.model-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+.model-type {
+  flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: var(--c-primary-soft); color: var(--c-primary-dark);
+  border: 1px solid rgba(99, 102, 241, .3);
+}
+.model-type.open { background: rgba(34, 211, 238, .14); color: #67e8f9; border-color: rgba(34, 211, 238, .35); }
+.model-type.self { background: rgba(167, 139, 250, .16); color: #c4b5fd; border-color: rgba(167, 139, 250, .35); }
+.model-desc { font-size: 13.5px; color: var(--c-text-muted); line-height: 1.55; }
+.model-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.mtag {
+  font-size: 11.5px; color: var(--c-text-soft);
+  padding: 3px 9px; border-radius: 7px;
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--c-border);
+}
+
+/* 开发者套件：左右分栏 + 代码 mock */
+.dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.dev-list { display: flex; flex-direction: column; gap: 18px; }
+.dev-item { display: flex; gap: 14px; align-items: flex-start; }
+.dev-item .ico {
+  flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 19px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, .22), rgba(99, 102, 241, .07));
+  border: 1px solid rgba(99, 102, 241, .28); color: var(--c-primary-dark);
+}
+.dev-item h4 { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+.dev-item p { font-size: 14px; color: var(--c-text-muted); }
+.code-card {
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--c-border);
+  background: linear-gradient(180deg, #0d1126, #0a0e20);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.code-bar { display: flex; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--c-border); background: rgba(255, 255, 255, .02); }
+.code-bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.code-bar .r { background: #ff5f57; } .code-bar .y { background: #febc2e; } .code-bar .g { background: #28c840; }
+.code-card pre { margin: 0; padding: 20px 18px; overflow-x: auto; }
+.code-card code {
+  font-family: "SF Mono", "JetBrains Mono", Consolas, Menlo, monospace;
+  font-size: 13px; line-height: 1.75; color: #c8cdf0; white-space: pre;
+}
+.code-card .c-com { color: #6b7394; }
+.code-card .c-key { color: #818cf8; }
+.code-card .c-str { color: #5eead4; }
+.code-card .c-ok  { color: #86efac; }
