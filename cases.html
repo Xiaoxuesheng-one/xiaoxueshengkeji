@@ -56,6 +56,7 @@
             <div class="m"><div class="v">99.97%</div><div class="l">可用性</div></div>
             <div class="m"><div class="v">-60%</div><div class="l">运维投入</div></div>
           </div>
+          <a class="btn btn-ghost case-cta" href="case.html?id=kefu">查看完整案例 →</a>
         </div>
         <div class="case-panel">
           <div class="q">「我们把复杂的模型接入交给中转站后，团队终于能专注于对话体验本身，而非半夜处理超时告警。」</div>
@@ -73,85 +74,96 @@
         <h2>覆盖多种业务场景</h2>
         <p>以下为示例案例，可随时替换为真实客户与数据。</p>
       </div>
+      <div class="model-tabs" id="case-tabs">
+        <button class="mtab active" data-cat="all">全部</button>
+        <button class="mtab" data-cat="chat">智能对话</button>
+        <button class="mtab" data-cat="content">内容营销</button>
+        <button class="mtab" data-cat="global">出海</button>
+        <button class="mtab" data-cat="ent">企业服务</button>
+        <button class="mtab" data-cat="edu">教育</button>
+        <button class="mtab" data-cat="dev">开发者</button>
+        <button class="mtab" data-cat="industry">行业场景</button>
+      </div>
       <div class="grid-3">
-        <div class="case-card">
+        <div class="case-card" data-cat="chat">
           <div class="ico">💬</div>
           <div class="ind">SAAS · 智能助手</div>
           <h3>知识库问答产品</h3>
           <p>面向企业的知识库问答，结合向量检索与多模型编排，统一计量各模型花费。</p>
           <div class="result">成效：<b>接入周期从 2 周缩短至 1 天</b></div>
+          <a class="case-link" href="case.html?id=kb">查看完整案例 →</a>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="content">
           <div class="ico">✍️</div>
           <div class="ind">内容 · 营销生成</div>
           <h3>新媒体内容平台</h3>
           <p>批量生成营销文案与短视频脚本，按项目分配额度，预算可控。</p>
           <div class="result">成效：<b>月度成本下降 35%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="global">
           <div class="ico">🌏</div>
           <div class="ind">出海 · 多语言</div>
           <h3>跨境电商出海应用</h3>
           <p>依托全球加速节点，为海外用户提供低延迟的多语言翻译与客服。</p>
           <div class="result">成效：<b>海外区域延迟 -45%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="ent">
           <div class="ico">🏢</div>
           <div class="ind">金融 · 企业内嵌</div>
           <h3>银行智能风控助手</h3>
           <p>私有化部署满足数据安全与合规要求，内网隔离调用，审计可追溯。</p>
           <div class="result">成效：<b>通过等保合规评审</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="edu">
           <div class="ico">🎓</div>
           <div class="ind">教育 · 个性化</div>
           <h3>在线教育辅导工具</h3>
           <p>为不同学科动态选择最合适模型，按学生用量精细计费。</p>
           <div class="result">成效：<b>模型成本优化 28%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="dev">
           <div class="ico">🤖</div>
           <div class="ind">开发者 · 工具</div>
           <h3>独立开发者工具</h3>
           <p>个人开发者借助统一 API 快速验证创意，无需维护多套后端。</p>
           <div class="result">成效：<b>5 分钟完成首次调用</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="ent">
           <div class="ico">📊</div>
           <div class="ind">数据 · 经营分析</div>
           <h3>经营分析 BI 平台</h3>
           <p>对话式取数替代人工报表，业务同学自主问数，结果统一回流权限体系。</p>
           <div class="result">成效：<b>报表交付周期 -70%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="dev">
           <div class="ico">💻</div>
           <div class="ind">研发 · 提效</div>
           <h3>代码评审助手</h3>
           <p>嵌入研发工作流，自动生成 MR 评审意见与单测，私有化部署代码不出内网。</p>
           <div class="result">成效：<b>评审耗时 -40%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="industry">
           <div class="ico">🎮</div>
           <div class="ind">游戏 · 互动</div>
           <h3>游戏 NPC 智能对话</h3>
           <p>为开放世界角色接入多轮对话，动态切换模型控制成本，玩家黏性显著提升。</p>
           <div class="result">成效：<b>人均对话轮次 +3×</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="industry">
           <div class="ico">🏥</div>
           <div class="ind">健康 · 问答</div>
           <h3>健康咨询助手</h3>
           <p>内容安全分级过滤，自动识别并转接高风险诉求，明确提示"不替代专业诊断"。</p>
           <div class="result">成效：<b>高风险命中拦截率 99.9%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="chat">
           <div class="ico">📞</div>
           <div class="ind">语音 · 外呼</div>
           <h3>智能外呼机器人</h3>
           <p>语音识别与大模型理解联动，自动完成通知、回访与意向初筛，按需转人工。</p>
           <div class="result">成效：<b>人工坐席投入 -50%</b></div>
         </div>
-        <div class="case-card">
+        <div class="case-card" data-cat="industry">
           <div class="ico">📚</div>
           <div class="ind">法律 · 合同</div>
           <h3>合同审阅助手</h3>

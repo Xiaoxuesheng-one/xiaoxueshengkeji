@@ -226,6 +226,23 @@
     });
   }
 
+  /* ---------- 客户案例分类筛选（cases.html） ---------- */
+  var caseTabs = document.getElementById("case-tabs");
+  if (caseTabs) {
+    var caseCards = document.querySelectorAll(".grid-3 .case-card");
+    caseTabs.querySelectorAll(".mtab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        caseTabs.querySelectorAll(".mtab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        var cat = tab.getAttribute("data-cat");
+        caseCards.forEach(function (card) {
+          var show = cat === "all" || card.getAttribute("data-cat") === cat;
+          card.style.display = show ? "" : "none";
+        });
+      });
+    });
+  }
+
   /* ---------- 行业方案详情页（industry.html） ---------- */
   var indRoot = document.querySelector(".ind-detail");
   if (indRoot) {
@@ -293,6 +310,108 @@
       a.textContent = INDUSTRIES[k].name;
       rel.appendChild(a);
     });
+  }
+
+  /* ---------- 客户案例详情页（case.html） ---------- */
+  var caseRoot = document.querySelector(".case-detail");
+  if (caseRoot) {
+    var CASES = {
+      kefu: {
+        badge: "精选案例 · 智能客服",
+        name: "某头部电商客服平台：把首响从 1.2s 降到 0.4s",
+        lead: "日均处理超千万次对话请求，原先自建的多模型接入层在晚高峰频繁超时。接入中转站后，稳定性与延迟同时改善。",
+        metrics: [{ v: "0.4s", l: "平均首响" }, { v: "99.97%", l: "可用性" }, { v: "-60%", l: "运维投入" }],
+        challenge: [
+          "晚高峰多模型并发，自建接入层频繁超时与雪崩",
+          "各厂商协议不一，每次接入新模型都要单独适配",
+          "运维团队长期被超时告警与容量规划消耗"
+        ],
+        solution: [
+          "统一接入层替换为中转站，一次对接覆盖全部模型",
+          "智能路由按健康度与延迟自动选节点，全球加速兜底",
+          "用量看板与告警下沉到中转站，运维不再轮班盯超时"
+        ],
+        results: [
+          "平均首响从 1.2s 降到 0.4s",
+          "高峰期可用性提升至 99.97%",
+          "模型接入运维投入下降约 60%"
+        ],
+        quote: "我们把复杂的模型接入交给中转站后，团队终于能专注于对话体验本身，而非半夜处理超时告警。",
+        author: "— 该平台 CTO"
+      },
+      kb: {
+        badge: "SaaS · 智能助手",
+        name: "知识库问答产品：接入周期从 2 周缩短至 1 天",
+        lead: "面向企业的知识库问答，结合向量检索与多模型编排。借助中转站统一计量与路由，新模型上线不再阻塞产品节奏。",
+        metrics: [{ v: "1 天", l: "接入周期" }, { v: "10+", l: "可选模型" }, { v: "统一", l: "计量账单" }],
+        challenge: [
+          "每接一个模型就要改一遍后端与计费逻辑",
+          "向量与对话模型来自不同厂商，编排复杂",
+          "多团队共用一套额度，成本难以分摊"
+        ],
+        solution: [
+          "中转站统一 API，新增模型无需改动业务代码",
+          "Embedding 与对话模型经中转站统一编排与重试",
+          "子账号与项目级额度，费用按团队自动归集"
+        ],
+        results: [
+          "新模型接入周期从 2 周缩短至 1 天",
+          "可同时对比 10+ 模型选最优效果",
+          "各团队用量与成本清晰可追溯"
+        ],
+        quote: "多模型对比和计费原来要我们自己写一整套，现在基本交给中转站，产品同学能把精力放回问答质量上。",
+        author: "— 该产品 技术负责人"
+      }
+    };
+    var caseOrder = ["kefu", "kb"];
+    var cid = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
+    var cd = CASES[cid] || CASES.kefu;
+
+    var badgeEl = caseRoot.querySelector(".case-badge");
+    if (badgeEl) badgeEl.textContent = cd.badge;
+    caseRoot.querySelector("h1").textContent = cd.name;
+    var cnameEl = caseRoot.querySelector(".case-name");
+    if (cnameEl) cnameEl.textContent = cd.name;
+    caseRoot.querySelector("p.lead").textContent = cd.lead;
+    document.title = cd.name + " · 小学生科技有限公司";
+
+    var metricsEl = document.getElementById("caseMetrics");
+    if (metricsEl) {
+      (cd.metrics || []).forEach(function (m) {
+        var d = document.createElement("div");
+        d.className = "m";
+        d.innerHTML = '<div class="v">' + m.v + '</div><div class="l">' + m.l + "</div>";
+        metricsEl.appendChild(d);
+      });
+    }
+    function fillList(sel, arr) {
+      var ul = caseRoot.querySelector(sel);
+      if (!ul) return;
+      (arr || []).forEach(function (it) {
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="ck">✓</span><span>' + it + "</span>";
+        ul.appendChild(li);
+      });
+    }
+    fillList(".case-challenge", cd.challenge);
+    fillList(".case-solution", cd.solution);
+    fillList(".case-results", cd.results);
+
+    var q = document.getElementById("caseQuote");
+    var au = document.getElementById("caseAuthor");
+    if (q) q.textContent = cd.quote;
+    if (au) au.textContent = cd.author;
+
+    var crel = caseRoot.querySelector(".case-related");
+    if (crel) {
+      caseOrder.forEach(function (k) {
+        if (k === cid) return;
+        var a = document.createElement("a");
+        a.href = "case.html?id=" + k;
+        a.textContent = CASES[k].name.split("：")[0];
+        crel.appendChild(a);
+      });
+    }
   }
 
   /* ---------- 回到顶部 + 导航滚动态 ---------- */
