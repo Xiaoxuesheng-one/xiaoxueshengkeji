@@ -580,6 +580,7 @@ ul { list-style: none; }
 .case-panel .who { margin-top: 16px; font-size: 14px; color: #e3e4ff; }
 
 .case-card {
+  display: block; text-decoration: none; color: inherit;
   background: var(--c-surface); border: 1px solid var(--c-border);
   border-radius: var(--radius); padding: 28px 26px;
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
@@ -884,7 +885,7 @@ a.card { display: block; color: inherit; }
   background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0));
 }
 .matrix-table {
-  width: 100%; border-collapse: collapse; min-width: 1080px;
+  width: 100%; border-collapse: collapse; min-width: 1320px;
   font-size: 14px;
 }
 .matrix-table th, .matrix-table td {
@@ -916,6 +917,12 @@ a.card { display: block; color: inherit; }
 .matrix-table .tier-mid  { color: #fcd34d; background: rgba(252, 211, 77, .12); }
 .matrix-table .tier-low  { color: #86efac; background: rgba(134, 239, 172, .12); }
 .matrix-table .tier-self { color: #93c5fd; background: rgba(147, 197, 253, .12); }
+.matrix-table .mod-chip {
+  display: inline-block; margin: 1px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; line-height: 1.6; white-space: nowrap;
+  color: var(--c-text-muted); background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--c-border);
+}
 
 /* ============================================================
    行业方案二级详情页（industry.html）
