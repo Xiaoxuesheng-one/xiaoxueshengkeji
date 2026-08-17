@@ -337,7 +337,24 @@
           "模型接入运维投入下降约 60%"
         ],
         quote: "我们把复杂的模型接入交给中转站后，团队终于能专注于对话体验本身，而非半夜处理超时告警。",
-        author: "— 该平台 CTO"
+        author: "— 该平台 CTO",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://gateway.xxs-tech.com/v1",
+    api_key="sk-xxx",  # 中转站统一管理的一把密钥
+)
+
+# 智能路由自动选就近节点，晚高峰自动兜底
+resp = client.chat.completions.create(
+    model="auto",          # 中转站按延迟/健康度自动选模型
+    messages=[{"role": "user", "content": "我的订单到哪了？"}],
+    stream=True,
+)
+for chunk in resp:
+    print(chunk.choices[0].delta.content, end="")`,
+        codeCap: "客服场景用 stream 流式输出，首响稳定在 0.4s 附近。"
       },
       kb: {
         badge: "SaaS · 智能助手",
@@ -360,7 +377,22 @@
           "各团队用量与成本清晰可追溯"
         ],
         quote: "多模型对比和计费原来要我们自己写一整套，现在基本交给中转站，产品同学能把精力放回问答质量上。",
-        author: "— 该产品 技术负责人"
+        author: "— 该产品 技术负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# Embedding 与对话统一走中转站，新增模型零改动
+docs = client.embeddings.create(model="text-embedding", input=chunks).data
+
+resp = client.chat.completions.create(
+    model="auto",
+    messages=[
+        {"role": "system", "content": f"基于知识库：{retrieved}"},
+        {"role": "user", "content": question},
+    ],
+)`,
+        codeCap: "Embedding 与对话模型同一套 API，切换模型不改业务代码。"
       },
       content: {
         badge: "内容 · 营销生成",
@@ -371,7 +403,19 @@
         solution: ["中转站统一额度池，按项目细粒度分配", "用量看板实时预警，避免超额中断", "同一 Prompt 多模型 A/B，自动选优"],
         results: ["月度内容生产成本下降约 35%", "并行项目额度冲突归零", "文案产出效率显著提升"],
         quote: "额度统一之后，财务终于能看清每一篇内容的模型成本了。",
-        author: "— 该平台 运营负责人"
+        author: "— 该平台 运营负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 同一 Prompt 多模型 A/B，按项目额度计费
+for m in ["gpt-4o", "qwen-max", "deepseek-v3"]:
+    r = client.chat.completions.create(
+        model=m,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    print(m, "->", r.choices[0].message.content)`,
+        codeCap: "并行项目额度隔离，成本按项目归集。"
       },
       ecommerce: {
         badge: "出海 · 多语言",
@@ -382,7 +426,18 @@
         solution: ["全球加速节点就近接入，路由自动选优", "翻译/客服模型统一 API 切换", "限流与重试兜底，高峰稳定"],
         results: ["海外重点区域延迟下降约 45%", "多语言支持覆盖 30+ 语种", "大促高峰抖动明显减少"],
         quote: "全球加速把海外体验拉到了国内水平，客服好评率明显回升。",
-        author: "— 该出海团队 技术负责人"
+        author: "— 该出海团队 技术负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 全球加速：按 region 就近接入
+resp = client.chat.completions.create(
+    model="auto",
+    extra_body={"region": "us-east"},  # 中转站就近节点
+    messages=[{"role": "user", "content": "Translate to EN: 这件外套怎么洗？"}],
+)`,
+        codeCap: "海外区域延迟下降约 45%。"
       },
       finance: {
         badge: "金融 · 企业内嵌",
@@ -393,7 +448,18 @@
         solution: ["私有化部署，模型调用不出内网", "中转站记录全链路调用与审计日志", "统一网关管控模型权限与配额"],
         results: ["顺利通过等保合规评审", "敏感数据零出境", "调用行为全程可追溯"],
         quote: "私有化加审计追溯，是银行最看重的两条，中转站都满足了。",
-        author: "— 该行 风控科技部"
+        author: "— 该行 风控科技部",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+# 私有化部署：调用不出内网
+client = OpenAI(base_url="http://inner-gateway.xxs-tech/v1", api_key="sk-xxx")
+
+resp = client.chat.completions.create(
+    model="auto",
+    messages=[{"role": "user", "content": "判断该笔交易是否异常"}],
+    extra_body={"audit": True},  # 全链路审计日志
+)`,
+        codeCap: "内网隔离 + 全链路审计，满足等保要求。"
       },
       edu: {
         badge: "教育 · 个性化",
@@ -404,7 +470,19 @@
         solution: ["按学科动态路由最优模型", "按学生实际用量精细计费", "内容安全分级，适配未成年人场景"],
         results: ["模型综合成本优化约 28%", "学科辅导效果提升", "合规与安全达标"],
         quote: "按学科选模型、按用量计费，成本和学习效果同时改善了。",
-        author: "— 该教育产品 负责人"
+        author: "— 该教育产品 负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 按学科动态路由模型，按用量精细计费
+model = route_by_subject("math")  # 数学 -> 推理强模型
+resp = client.chat.completions.create(
+    model=model,
+    messages=[{"role": "user", "content": "讲讲勾股定理"}],
+    extra_body={"safety": "minor"},  # 未成年人内容安全分级
+)`,
+        codeCap: "学科级路由 + 未成年人安全分级。"
       },
       dev: {
         badge: "开发者 · 工具",
@@ -415,7 +493,17 @@
         solution: ["OpenAI 兼容统一 API", "一个密钥覆盖全部模型", "控制台一键查看用量与账单"],
         results: ["首次模型调用 5 分钟跑通", "创意验证周期大幅缩短", "零后端维护负担"],
         quote: "我只要写好产品逻辑，模型接入这种脏活交给中转站就行。",
-        author: "— 独立开发者"
+        author: "— 独立开发者",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 一行接入，5 分钟跑通首个请求
+print(client.chat.completions.create(
+    model="auto",
+    messages=[{"role": "user", "content": "Hello!"}],
+).choices[0].message.content)`,
+        codeCap: "一把密钥覆盖全部模型，零后端维护。"
       },
       data: {
         badge: "数据 · 经营分析",
@@ -426,7 +514,17 @@
         solution: ["对话式取数，无需写 SQL", "模型理解语义自动生成查询", "结果回流统一权限与审计"],
         results: ["报表交付周期缩短约 70%", "业务自助用数普及", "权限与合规可控"],
         quote: "现在业务自己问一句就出图，数据团队终于能去做分析而不是取数。",
-        author: "— 该平台 数据负责人"
+        author: "— 该平台 数据负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 对话式取数：模型生成 SQL，结果回流权限体系
+sql = client.chat.completions.create(
+    model="auto",
+    messages=[{"role": "user", "content": "上月各区域 GMV 是多少？"}],
+).choices[0].message.content`,
+        codeCap: "业务人员用自然语言问数，无需写 SQL。"
       },
       rnd: {
         badge: "研发 · 提效",
@@ -437,7 +535,20 @@
         solution: ["MR 自动生成评审意见与风险点", "自动补全单元测试", "私有化部署，代码不出内网"],
         results: ["评审平均耗时下降约 40%", "单测覆盖率提升", "研发交付节奏加快"],
         quote: "评审意见和单测自动出来，我们只要做判断，不再重复劳动。",
-        author: "— 该团队 研发负责人"
+        author: "— 该团队 研发负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="http://inner-gateway.xxs-tech/v1", api_key="sk-xxx")
+
+# MR 自动评审：代码不出内网
+review = client.chat.completions.create(
+    model="auto",
+    messages=[
+        {"role": "system", "content": "你是代码评审助手，给出风险点"},
+        {"role": "user", "content": diff},
+    ],
+)`,
+        codeCap: "私有化部署，代码不出内网。"
       },
       game: {
         badge: "游戏 · 互动",
@@ -448,7 +559,18 @@
         solution: ["多轮对话让 NPC 记住上下文", "按场景路由高/低价模型控成本", "统一 API 支持多语言"],
         results: ["人均对话轮次提升约 3 倍", "玩家停留与黏性提升", "对话成本可控"],
         quote: "NPC 会接话了之后，玩家明显更愿意聊，在线时长也上去了。",
-        author: "— 该游戏 策划负责人"
+        author: "— 该游戏 策划负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 多轮对话让 NPC 记住上下文
+resp = client.chat.completions.create(
+    model="auto",
+    messages=history + [{"role": "user", "content": player_said}],
+)
+# 按场景路由高/低价模型控制成本`,
+        codeCap: "多轮上下文 + 动态成本路由。"
       },
       health: {
         badge: "健康 · 问答",
@@ -459,7 +581,18 @@
         solution: ["内容安全分级过滤敏感表述", "高危意图自动识别并转接", "交互全程标注不替代专业诊断"],
         results: ["高风险命中拦截率约 99.9%", "合规与免责清晰", "用户信任度提升"],
         quote: "安全分级把最危险的请求拦住了，这比答对问题更重要。",
-        author: "— 该健康产品 负责人"
+        author: "— 该健康产品 负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+resp = client.chat.completions.create(
+    model="auto",
+    messages=[{"role": "user", "content": user_question}],
+    extra_body={"safety": "medical"},  # 内容安全分级，高危转接
+)
+# 交互全程标注：不替代专业诊断`,
+        codeCap: "内容安全分级，高风险自动转接人工。"
       },
       call: {
         badge: "语音 · 外呼",
@@ -470,7 +603,18 @@
         solution: ["ASR 与 LLM 联动理解来电意图", "自动完成通知与意向初筛", "复杂场景平滑转人工坐席"],
         results: ["人工坐席投入下降约 50%", "外呼并发弹性承接", "意向识别准确率提升"],
         quote: "大部分通知和回访机器人就处理了，坐席只接真正复杂的。",
-        author: "— 该呼叫中心 运营负责人"
+        author: "— 该呼叫中心 运营负责人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# ASR 转写后交给 LLM 理解意图
+intent = client.chat.completions.create(
+    model="auto",
+    messages=[{"role": "user", "content": asr_text}],
+).choices[0].message.content
+# 复杂场景平滑转人工`,
+        codeCap: "ASR+LLM 联动，按需转人工。"
       },
       legal: {
         badge: "法律 · 合同",
@@ -481,7 +625,19 @@
         solution: ["长上下文比对多版合同与模板", "自动标注风险与异常条款", "输出审阅摘要供律师复核"],
         results: ["合同初筛效率提升约 2 倍", "风险遗漏显著减少", "律师专注终审判断"],
         quote: "模型先把雷点标出来，我们做最终判断，分工很舒服。",
-        author: "— 该律所 合伙人"
+        author: "— 该律所 合伙人",
+        codeLang: "Python",
+        code: `from openai import OpenAI
+client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
+
+# 长上下文比对多版合同，标注风险条款
+review = client.chat.completions.create(
+    model="auto",  # 自动选长上下文模型
+    messages=[
+        {"role": "user", "content": f"对比以下合同与模板，标注风险：{contract}"},
+    ],
+)`,
+        codeCap: "长上下文模型自动比对，输出风险摘要。"
       }
     };
     var caseOrder = ["kefu", "kb", "content", "ecommerce", "finance", "edu", "dev", "data", "rnd", "game", "health", "call", "legal"];
@@ -517,6 +673,15 @@
     fillList(".case-challenge", cd.challenge);
     fillList(".case-solution", cd.solution);
     fillList(".case-results", cd.results);
+
+    var codeEl = document.getElementById("caseCode");
+    var codeLangEl = document.getElementById("caseCodeLang");
+    var codeCapEl = document.getElementById("caseCodeCap");
+    if (codeEl) {
+      codeEl.textContent = cd.code || "";
+      if (codeLangEl) codeLangEl.textContent = cd.codeLang || "Python";
+      if (codeCapEl) codeCapEl.textContent = cd.codeCap || "";
+    }
 
     var q = document.getElementById("caseQuote");
     var au = document.getElementById("caseAuthor");
