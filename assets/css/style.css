@@ -502,7 +502,7 @@ a.card { display: block; color: inherit; }
 .cta-box p { color: var(--c-text-secondary); font-size: var(--fs-lg); margin-bottom: 28px; }
 
 /* About / Timeline */
-.about-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
+.about-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
 .about-grid h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 18px; }
 .about-grid p { color: var(--c-text-secondary); margin-bottom: 14px; font-size: var(--fs-md); }
 .value-list { display: grid; grid-template-columns: repeat(2,1fr); gap: var(--s-3); margin-top: var(--s-5); }
@@ -823,6 +823,8 @@ a.card { display: block; color: inherit; }
 .model-card[data-brand="baidu"]   { --brand: #2932e1; }
 .model-card[data-brand="meta"]    { --brand: #0668e1; }
 .model-card[data-brand="mistral"] { --brand: #ff7000; }
+.model-card[data-brand="hunyuan"] { --brand: #0055e9; }
+.model-card[data-brand="minimax"] { --brand: #e2167e; }
 .model-card[data-brand="open"]    { --brand: #5b6cff; }
 .model-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .model-name { font-size: var(--fs-md); font-weight: 600; display: inline-flex; align-items: center; gap: var(--s-2); }
