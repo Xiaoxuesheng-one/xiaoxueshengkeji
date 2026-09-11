@@ -696,13 +696,14 @@
         var prefix = m[1], suffix = m[3];
         var target = parseFloat(m[2].replace(/,/g, ""));
         var decimals = (m[2].split(".")[1] || "").length;
-        var dur = 1100, start = null;
+        var dur = 1500, start = null;
         function fmt(v) { return decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US"); }
+        // easeOutExpo：起手快、收尾稳，比三次缓出更有"精算落定"感
+        function ease(p) { return p >= 1 ? 1 : 1 - Math.pow(2, -10 * p); }
         function step(ts) {
           if (!start) start = ts;
           var p = Math.min((ts - start) / dur, 1);
-          var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = prefix + fmt(target * eased) + suffix;
+          el.textContent = prefix + fmt(target * ease(p)) + suffix;
           if (p < 1) requestAnimationFrame(step);
           else el.textContent = prefix + fmt(target) + suffix;
         }
@@ -710,6 +711,62 @@
       });
     }, { threshold: 0.4 });
     nums.forEach(function (el) { el.setAttribute("data-origin", el.textContent); io.observe(el); });
+  }
+
+  /* ---------- Hero 鼠标跟随光晕 ---------- */
+  // 指针在 hero 内移动时，把坐标写进 CSS 变量 --mx/--my，驱动一层柔和光斑；
+  // 仅精确指针设备启用，rAF 节流，离开即淡出。
+  function setupHeroGlow() {
+    var banner = document.querySelector(".hero-banner");
+    if (!banner) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    var glow = document.createElement("div");
+    glow.className = "hero-glow";
+    glow.setAttribute("aria-hidden", "true");
+    banner.insertBefore(glow, banner.firstChild);
+
+    var raf = 0, mx = 0, my = 0;
+    function paint() {
+      raf = 0;
+      glow.style.setProperty("--mx", mx + "px");
+      glow.style.setProperty("--my", my + "px");
+    }
+    banner.addEventListener("pointermove", function (e) {
+      var r = banner.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+      glow.classList.add("on");
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+    banner.addEventListener("pointerleave", function () { glow.classList.remove("on"); });
+  }
+
+  /* ---------- Showcase 视差 ---------- */
+  // 依据每张展示图在视口中的位置，给内部 img 一个 ±14px 的纵向位移，
+  // 外层固定尺寸 + img 放大 6% 保证不露边。
+  function setupShowcaseParallax() {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".showcase-visual"));
+    if (!els.length) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var raf = 0;
+    function paint() {
+      raf = 0;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      els.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) return;
+        var t = (r.top + r.height / 2 - vh / 2) / vh;       // 视口中心为 0
+        var y = Math.max(-14, Math.min(14, -t * 30));
+        el.style.setProperty("--py", y.toFixed(2) + "px");
+      });
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(paint); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    paint();
   }
 
   /* ---------- 回到顶部 + 滚动进度 + 导航滚动态 ---------- */
@@ -744,6 +801,8 @@
 
   setupCopyButtons();
   animateCountUp();
+  setupHeroGlow();
+  setupShowcaseParallax();
 
   /* ---------- 无障碍：装饰性 emoji 图标对屏幕阅读器隐藏 ---------- */
   [".card .ic", ".float-chip .ic", ".case-card .ico", ".dev-item .ic",
