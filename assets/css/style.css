@@ -953,6 +953,14 @@ a.card { display: block; color: inherit; }
 .back-top.show { opacity: 1; visibility: visible; transform: none; }
 .back-top:hover { transform: translateY(-2px); }
 
+/* 滚动进度条：贴在视口顶端，随页面滚动增长 */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+  background: var(--c-accent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  will-change: transform; pointer-events: none; z-index: 110;
+}
+
 /* Flagship model cards (MiniMax style) */
 .flagship-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
 .flagship-card {

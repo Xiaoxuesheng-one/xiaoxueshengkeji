@@ -712,7 +712,7 @@
     nums.forEach(function (el) { el.setAttribute("data-origin", el.textContent); io.observe(el); });
   }
 
-  /* ---------- 回到顶部 + 导航滚动态 ---------- */
+  /* ---------- 回到顶部 + 滚动进度 + 导航滚动态 ---------- */
   var backTop = document.createElement("button");
   backTop.className = "back-top";
   backTop.setAttribute("aria-label", "回到顶部");
@@ -722,6 +722,11 @@
   });
   document.body.appendChild(backTop);
 
+  var progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progressBar);
+
   var headerEl = document.querySelector(".site-header");
   function onScroll() {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -729,8 +734,12 @@
     if (headerEl) {
       if (y > 10) headerEl.classList.add("scrolled"); else headerEl.classList.remove("scrolled");
     }
+    // 滚动进度：每次重算 max，兼容筛选/懒加载导致的高度变化
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
   onScroll();
 
   setupCopyButtons();
