@@ -314,7 +314,15 @@ button { font-family: inherit; }
 /* ---------------- Sections ---------------- */
 .section { padding: 88px 0; }
 .section.soft { background: var(--c-bg-soft); }
-.section.dark { background: var(--c-text); color: #f2f3f5; }
+.section.dark { position: relative; overflow: hidden; background: var(--c-text); color: #f2f3f5; }
+/* 深色数据带：顶部品牌色径向光晕，给通栏一点纵深 */
+.section.dark::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(55% 95% at 50% -12%, rgba(91, 108, 255, .22), transparent 68%),
+    radial-gradient(42% 80% at 100% 112%, rgba(91, 108, 255, .10), transparent 70%);
+}
+.section.dark > .container { position: relative; z-index: 1; }
 .section-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
 .section-head .tag {
   display: block; font-size: var(--fs-sm); font-weight: 500;
@@ -748,12 +756,23 @@ a.card { display: block; color: inherit; }
   border-radius: var(--radius); background: var(--c-surface);
   transition: box-shadow .2s ease, border-color .2s ease;
 }
+/* 品牌光晕：顶部径向晕开，hover 增强 */
 .model-card::before {
-  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px;
-  background: var(--brand, #181e25); opacity: .9;
+  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 96px;
+  background: var(--brand, #181e25); opacity: .06; pointer-events: none;
+  -webkit-mask-image: radial-gradient(115% 100% at 50% 0, #000, transparent 72%);
+  mask-image: radial-gradient(115% 100% at 50% 0, #000, transparent 72%);
+  transition: opacity .25s ease;
 }
+/* 品牌色顶线：两端渐隐，比实心线更利落 */
+.model-card::after {
+  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand, #181e25) 50%, transparent);
+  opacity: .85; pointer-events: none;
+}
+.model-card > * { position: relative; z-index: 1; }
 .model-card:hover { transform: none; box-shadow: var(--shadow-md); border-color: var(--c-border); }
-.model-card:hover::before { height: 3px; opacity: 1; }
+.model-card:hover::before { opacity: .14; }
 .model-card[data-brand="openai"]  { --brand: #10a37f; }
 .model-card[data-brand="anthropic"] { --brand: #d97757; }
 .model-card[data-brand="google"]  { --brand: #4285f4; }
@@ -769,14 +788,8 @@ a.card { display: block; color: inherit; }
 .model-card[data-brand="open"]    { --brand: #5b6cff; }
 .model-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .model-name { font-size: var(--fs-md); font-weight: 600; display: inline-flex; align-items: center; gap: var(--s-2); }
-.model-logo {
-  width: 20px; height: 20px; border-radius: 5px;
-  display: inline-grid; place-items: center;
-  font-size: 10px; font-weight: 700; color: var(--c-primary-ink);
-  background: var(--brand, #181e25); flex: none; font-family: var(--mono);
-  text-transform: uppercase;
-}
-.model-logo.light { color: #111; }
+/* 真实品牌 Logo：SVG 图形按品牌色着色（文件内已烙色） */
+.model-logo { width: 20px; height: 20px; flex: none; display: block; object-fit: contain; }
 .model-type {
   flex: none; font-size: var(--fs-2xs); font-weight: 500; padding: 3px 8px; border-radius: var(--radius-pill);
   background: var(--c-bg-soft); color: var(--c-text-secondary);
