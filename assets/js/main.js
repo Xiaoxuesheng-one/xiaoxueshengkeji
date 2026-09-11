@@ -2,6 +2,256 @@
 (function () {
   "use strict";
 
+  // 标记 JS 可用：CSS 里的 .js 渐进增强规则（如 .js .ind-hero 渐显）依赖此祖先类
+  document.documentElement.classList.add("js");
+
+  /* ---------- 公共头尾注入（单一来源，消除各页面重复） ---------- */
+  function setupChrome() {
+    var NAV = [
+      ["index.html", "首页"], ["about.html", "关于我们"], ["products.html", "产品服务"],
+      ["news.html", "新闻动态"], ["cases.html", "客户案例"], ["contact.html", "联系我们"]
+    ];
+    // data-nav 用短名（index / about / products …）标识当前栏目，这里去掉 .html 后缀再比较
+    var active = document.body.getAttribute("data-nav") || "";
+    var navHtml = NAV.map(function (n) {
+      var key = n[0].replace(/\.html$/, "");
+      return '<a href="' + n[0] + '"' + (key === active ? ' class="active"' : "") + ">" + n[1] + "</a>";
+    }).join("");
+
+    var header = document.getElementById("siteHeader");
+    if (header) {
+      header.innerHTML =
+        '<div class="container nav">' +
+          '<a class="brand" href="index.html">' +
+            '<img class="logo" src="assets/logo.svg" alt="小学生科技" />' +
+            '<span>小学生科技<small>Xiaoxuesheng Tech</small></span>' +
+          '</a>' +
+          '<nav class="nav-links" id="nav-links">' + navHtml + '</nav>' +
+          '<div class="nav-actions">' +
+            '<a class="btn btn-primary" href="contact.html">立即咨询</a>' +
+            '<button class="nav-toggle" aria-label="菜单" aria-expanded="false"><span></span></button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var footer = document.getElementById("siteFooter");
+    if (footer) {
+      footer.innerHTML =
+        '<div class="container">' +
+          '<div class="footer-grid">' +
+            '<div>' +
+              '<a class="brand" href="index.html">' +
+                '<img class="logo" src="assets/logo.svg" alt="小学生科技" />' +
+                '<span>小学生科技<small>Xiaoxuesheng Tech</small></span>' +
+              '</a>' +
+              '<p class="footer-about">专注 Token 中转服务，为开发者与企业提供稳定、安全、低延迟的 AI 接口接入方案。</p>' +
+            '</div>' +
+            '<div class="footer-col"><h5>导航</h5>' +
+              '<a href="index.html">首页</a><a href="about.html">关于我们</a>' +
+              '<a href="products.html">产品服务</a><a href="news.html">新闻动态</a>' +
+              '<a href="cases.html">客户案例</a><a href="contact.html">联系我们</a>' +
+            '</div>' +
+            '<div class="footer-col"><h5>产品</h5>' +
+              '<a href="products.html">Token 中转</a><a href="products.html">多模型接入</a>' +
+              '<a href="products.html">用量计费</a><a href="products.html">企业 SLA</a>' +
+            '</div>' +
+            '<div class="footer-col"><h5>联系</h5>' +
+              '<a href="mailto:hello@xxs-tech.com">hello@xxs-tech.com</a>' +
+              '<a href="tel:4001234567">400-123-4567</a>' +
+              '<a href="contact.html">商务合作</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="footer-bottom">' +
+            '<span>© 2026 小学生科技有限公司 · 保留所有权利 · 鲁ICP备20260001号</span>' +
+            '<div class="links">' +
+              '<a href="privacy.html">隐私政策</a>' +
+              '<a href="terms.html">服务条款</a>' +
+              '<a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">ICP备案</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+  setupChrome();
+
+  /* ---------- SVG 线框图标系统（替代 emoji，统一 stroke 风格） ---------- */
+  var ICONS = {
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    zap: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+    puzzle: '<path d="M19.4 7.5a2.5 2.5 0 0 0-2.4-2.5H15V3H9v2H6.9A2.5 2.5 0 0 0 4.6 7.5V10H2v6h2.6v2.5A2.5 2.5 0 0 0 7.1 21H9v-2h6v2h2a2.5 2.5 0 0 0 2.4-2.5V16H22v-6h-2.6V7.5z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    sunrise: '<path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="M16 4h6v6"/><path d="m20.07 4.93-2.83 2.83"/><path d="M22 12h-4"/><path d="M5 16H3"/><path d="M19 16h2"/><circle cx="12" cy="14" r="5"/><path d="M12 19v3"/>',
+    bulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+    star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    open: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+    compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    signal: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 20V4"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m6.08 9.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/><path d="m6.08 14.5-3.5 1.6a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59"/>',
+    gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    headset: '<path d="M3 11h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M18 11h3v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M3 11a9 9 0 0 1 18 0"/><path d="M12 19h3"/>',
+    pen: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    grad: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>',
+    cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2"/>',
+    box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/>',
+    bot: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01M16 16h.01"/>',
+    game: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.6L2 18a3 3 0 0 0 5.5 1.9L8.5 18h7l.98 1.9A3 3 0 0 0 22 18l-.7-9.4a4 4 0 0 0-3.98-3.6z"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>',
+    plug: '<path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/>',
+    flask: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+    sparkle: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+    infinity: '<path d="M6 16c-2.21 0-4-1.79-4-4s1.79-4 4-4c4 0 8 8 12 8 2.21 0 4-1.79 4-4s-1.79-4-4-4c-4 0-8 8-12 8"/>',
+    filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'
+  };
+
+  function iconSvg(name) {
+    var paths = ICONS[name] || ICONS.zap;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths + "</svg>";
+  }
+
+  /* emoji → icon 映射（兼容旧 HTML / data.js 内容） */
+  var EMOJI_ICON = {
+    "🔗": "link", "📈": "chart", "🛡️": "shield", "🛡": "shield", "⚡": "zap",
+    "🧩": "puzzle", "🤝": "users", "🎯": "target", "🌅": "sunrise", "💡": "bulb",
+    "🌟": "star", "✨": "sparkle", "🔍": "search", "🔎": "search", "🧭": "compass",
+    "📊": "activity", "🔐": "lock", "🔒": "lock", "📡": "signal", "🛠️": "wrench",
+    "🛠": "wrench", "✉️": "mail", "📞": "phone", "💬": "message", "📍": "pin",
+    "🌐": "globe", "🌏": "globe", "✍️": "pen", "🎓": "grad", "🛒": "cart",
+    "💻": "code", "📦": "box", "📰": "book", "📚": "book", "📜": "file",
+    "🏢": "building", "🤖": "bot", "🎮": "game", "🏥": "heart", "🗂️": "folder",
+    "🔌": "plug", "🧪": "flask", "∞": "infinity", "🗑️": "folder"
+  };
+
+  function applyIcons(root) {
+    var scope = root || document;
+    scope.querySelectorAll("[data-icon]").forEach(function (el) {
+      var name = el.getAttribute("data-icon");
+      if (!name || el.querySelector("svg")) return;
+      el.innerHTML = iconSvg(name);
+      el.setAttribute("aria-hidden", "true");
+    });
+    scope.querySelectorAll(".ic, .ico, .ind-ico").forEach(function (el) {
+      if (el.querySelector("svg")) return;
+      var txt = (el.textContent || "").trim();
+      if (!txt) return;
+      var key = EMOJI_ICON[txt] || (ICONS[txt] ? txt : null);
+      if (!key) return;
+      el.innerHTML = iconSvg(key);
+      el.setAttribute("aria-hidden", "true");
+    });
+  }
+  window.XXS_ICONS = { svg: iconSvg, apply: applyIcons };
+  applyIcons();
+
+  /* ---------- 首页 Hero 终端流式演示 ---------- */
+  (function setupHeroTerminal() {
+    var el = document.getElementById("termLines");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var frames = [
+      [
+        { t: "c-com", s: "# 一行代码，接入全部模型" },
+        { t: "c-key", s: "POST" }, { t: "", s: " https://api.xxs-tech.com/v1/chat" },
+        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"gpt-5.6-sol"' }, { t: "", s: "," },
+        { t: "", s: "  " }, { t: "c-key", s: '"token"' }, { t: "", s: ": " }, { t: "c-str", s: '"sk-xxxx"' },
+        { t: "", s: "\n\n" },
+        { t: "c-ok", s: "→ 200 OK · 已路由至 Sol / us-east" },
+        { t: "c-ok", s: "→ 耗时 58ms · 余额 ¥128.50" }
+      ],
+      [
+        { t: "c-com", s: "# 切换模型，业务侧零改动" },
+        { t: "c-key", s: "POST" }, { t: "", s: " https://api.xxs-tech.com/v1/chat" },
+        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"deepseek-v4-pro"' }, { t: "", s: "," },
+        { t: "", s: "  " }, { t: "c-key", s: '"stream"' }, { t: "", s: ": " }, { t: "c-str", s: "true" },
+        { t: "", s: "\n\n" },
+        { t: "c-ok", s: "→ 200 OK · 已路由至 DS-V4 / cn-north" },
+        { t: "c-ok", s: "→ 首包 41ms · Token ¥0.005/1K" }
+      ],
+      [
+        { t: "c-com", s: "# 智能路由按延迟 / 成本 / 健康度选路" },
+        { t: "c-key", s: "GET" }, { t: "", s: " https://api.xxs-tech.com/v1/usage" },
+        { t: "", s: "\n" },
+        { t: "c-ok", s: "→ 今日 1.24M tokens · 3 家模型" },
+        { t: "c-ok", s: "→ p50 58ms · 成功率 99.98%" }
+      ]
+    ];
+
+    var frame = 0;
+    var metrics = {
+      p50: document.querySelector('[data-metric="p50"]'),
+      p99: document.querySelector('[data-metric="p99"]'),
+      qps: document.querySelector('[data-metric="qps"]')
+    };
+
+    function render(parts) {
+      el.innerHTML = parts.map(function (p) {
+        if (p.t) return '<span class="' + p.t + '">' + p.s + "</span>";
+        return p.s;
+      }).join("") + '<span class="caret"></span>';
+    }
+
+    function typeParts(parts, done) {
+      var pi = 0, ci = 0;
+      var buffer = [];
+      function step() {
+        if (pi >= parts.length) { done(); return; }
+        var part = parts[pi];
+        var text = part.s;
+        // 一次吐 1–3 字符，更接近流式
+        var take = Math.min(text.length - ci, 1 + Math.floor(Math.random() * 3));
+        ci += take;
+        var chunk = text.slice(0, ci);
+        buffer[pi] = { t: part.t, s: chunk };
+        var view = buffer.slice(0, pi + 1);
+        render(view);
+        if (ci >= text.length) { pi += 1; ci = 0; }
+        setTimeout(step, 18 + Math.random() * 28);
+      }
+      step();
+    }
+
+    function jitterMetrics() {
+      if (metrics.p50) metrics.p50.textContent = String(52 + Math.floor(Math.random() * 18));
+      if (metrics.p99) metrics.p99.textContent = String(120 + Math.floor(Math.random() * 50));
+      if (metrics.qps) metrics.qps.textContent = (1.0 + Math.random() * 0.5).toFixed(1) + "k";
+    }
+
+    function loop() {
+      typeParts(frames[frame % frames.length], function () {
+        frame += 1;
+        jitterMetrics();
+        setTimeout(loop, 2600);
+      });
+    }
+
+    // 首屏进入后再启动，避免干扰首屏绘制
+    setTimeout(loop, 600);
+    setInterval(jitterMetrics, 2800);
+  })();
+
   /* ---------- 移动端导航 ---------- */
   var toggle = document.querySelector(".nav-toggle");
   var links = document.querySelector(".nav-links");
@@ -19,28 +269,25 @@
     });
   }
 
-  /* ---------- 导航高亮 ---------- */
-  var path = location.pathname.split("/").pop() || "index.html";
-  document.querySelectorAll(".nav-links a").forEach(function (a) {
-    var href = a.getAttribute("href");
-    if (href === path || (path === "" && href === "index.html")) {
-      a.classList.add("active");
-    }
-  });
-
   /* ---------- 新闻：分类筛选 ---------- */
   var filterBar = document.querySelector(".filters");
   if (filterBar) {
     var items = document.querySelectorAll(".news-item");
+    var emptyEl = document.querySelector(".news-empty");
+    function applyFilter(cat) {
+      var shown = 0;
+      items.forEach(function (it) {
+        var match = cat === "all" || it.getAttribute("data-cat") === cat;
+        it.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      if (emptyEl) emptyEl.style.display = shown ? "none" : "flex";
+    }
     filterBar.querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
         filterBar.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
         chip.classList.add("active");
-        var cat = chip.getAttribute("data-cat");
-        items.forEach(function (it) {
-          var match = cat === "all" || it.getAttribute("data-cat") === cat;
-          it.style.display = match ? "" : "none";
-        });
+        applyFilter(chip.getAttribute("data-cat"));
       });
     });
   }
@@ -54,6 +301,7 @@
     var bodyEl = overlay.querySelector("#m-body");
     var closeBtn = overlay.querySelector(".close");
 
+    var lastFocused = null;
     function openModal(data) {
       catEl.textContent = data.cat;
       titleEl.textContent = data.title;
@@ -61,15 +309,30 @@
       bodyEl.innerHTML = data.body;
       overlay.classList.add("open");
       document.body.style.overflow = "hidden";
+      lastFocused = document.activeElement;
+      closeBtn.focus();
     }
     function closeModal() {
       overlay.classList.remove("open");
       document.body.style.overflow = "";
+      if (lastFocused && lastFocused.focus) lastFocused.focus();
+    }
+    function trapFocus(e) {
+      if (e.key !== "Tab" || !overlay.classList.contains("open")) return;
+      var f = overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
 
     var NEWS = window.NEWS || {};
     document.querySelectorAll(".news-item").forEach(function (it) {
-      it.addEventListener("click", function () {
+      // 键盘可达：可 Tab 聚焦，Enter / Space 打开详情
+      it.setAttribute("tabindex", "0");
+      it.setAttribute("role", "button");
+      it.setAttribute("aria-haspopup", "dialog");
+      function activate() {
         var id = it.getAttribute("data-id");
         var d = NEWS[id] || {
           cat: it.getAttribute("data-cat-label") || "动态",
@@ -78,6 +341,13 @@
           body: "<p>详情即将上线。</p>"
         };
         openModal(d);
+      }
+      it.addEventListener("click", activate);
+      it.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          activate();
+        }
       });
     });
 
@@ -87,6 +357,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeModal();
+      else trapFocus(e);
     });
   }
 
@@ -129,9 +400,10 @@
       if (!valid) return;
 
       var submitBtn = form.querySelector('button[type="submit"]');
-      var original = submitBtn.textContent;
+      var original = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.textContent = "提交中…";
+      submitBtn.classList.add("loading");
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> 提交中…';
 
       fetch("/api/contact", {
         method: "POST",
@@ -165,7 +437,8 @@
         })
         .finally(function () {
           submitBtn.disabled = false;
-          submitBtn.textContent = original;
+          submitBtn.classList.remove("loading");
+          submitBtn.innerHTML = original;
         });
     });
 
@@ -246,37 +519,19 @@
   /* ---------- 行业方案详情页（industry.html） ---------- */
   var indRoot = document.querySelector(".ind-detail");
   if (indRoot) {
-    var INDUSTRIES = {
-      kefu: { icon: "💬", name: "智能客服", lead: "7×24 多轮应答与工单分流，让有限的人工坐席服务更多客户。",
-        points: ["多轮对话与意图识别，自动应答高频咨询", "工单自动分流与转人工，无缝衔接人工坐席", "知识库 RAG 检索，回答基于企业自有资料", "会话质检与情绪识别，持续提升服务体验"],
-        scenes: ["售前咨询与产品答疑", "订单/物流/售后自助", "工单预处理与摘要"], benefit: "显著降低人工坐席压力，平均响应时间从分钟级降到秒级。",
-        caseQuote: "接入中转站后，高峰时段再也不用临时扩招坐席，一个入口就接好了所有模型，工单分流准确率也上来了。", caseAuthor: "— 某头部电商 客服负责人" },
-      marketing: { icon: "✍️", name: "内容营销", lead: "文案、脚本、种草图文批量生成，统一计量与限流，让创意规模化。",
-        points: ["多平台文案一键改写与风格统一", "脚本、标题、种草短文批量产出", "结合品牌语调做内容合规校验", "A/B 文案生成与效果对比建议"],
-        scenes: ["社媒图文与小红书种草", "短视频脚本与分镜", "电商详情页与卖点提炼"], benefit: "内容产能成倍提升，单篇成本显著下降。",
-        caseQuote: "同样的团队，一个月的种草内容从几十篇变成上千篇，而且能一键切不同平台风格，运营同学终于不用熬夜改稿了。", caseAuthor: "— 某新消费品牌 内容运营总监" },
-      edu: { icon: "🎓", name: "智能教育", lead: "个性化讲解与作业辅导，让每个学习者都拥有专属 AI 老师。",
-        points: ["分步骤讲解与错题归因", "根据学情定制练习与讲解节奏", "多模态答疑，支持公式与图示", "内容安全过滤，适合未成年人场景"],
-        scenes: ["K12 作业辅导", "语言学习与口语陪练", "职业培训与考证"], benefit: "让优质讲解可被规模化交付，呼应「小学生也能用大模型」的初心。",
-        caseQuote: "内置的内容安全过滤让我们敢把它用在未成年人场景，分步骤讲解也比直接给答案更能帮助孩子理解。", caseAuthor: "— 某在线教育平台 产品负责人" },
-      data: { icon: "📊", name: "数据分析", lead: "自然语言查数、自动生成图表与洞察，让业务人员直接用数据说话。",
-        points: ["对话式取数，无需写 SQL", "自动生成图表与可视化报告", "异常检测与归因分析建议", "对接数仓与 BI，权限隔离可控"],
-        scenes: ["经营看板与周报", "用户行为分析", "财务与运营核对"], benefit: "降低用数门槛，决策从「等报表」变为「问一句」。",
-        caseQuote: "业务同学现在自己就能问出本周的转化漏斗，不用再排队等数据团队出报表，周会效率明显高了。", caseAuthor: "— 某 SaaS 企业 数据负责人" },
-      retail: { icon: "🛒", name: "电商导购", lead: "商品问答、推荐话术与售后助手，贯穿「逛—买—复购」全链路。",
-        points: ["商品问答与参数对比", "个性化推荐与导购话术", "评价/舆情摘要与卖点提炼", "售后助手自动处理退换与催付"],
-        scenes: ["详情页智能导购", "私域社群运营", "大促客服高峰承接"], benefit: "提升转化与复购，大促期间弹性承接流量高峰。",
-        caseQuote: "大促当天的咨询量是平时的十几倍，中转站自动扩容稳稳压住，导购话术统一了之后转化也更好看。", caseAuthor: "— 某品牌旗舰店 电商运营" },
-      rnd: { icon: "💻", name: "研发提效", lead: "代码补全、评审与文档生成，嵌入现有研发工作流不打断心流。",
-        points: ["IDE 内代码补全与单测生成", "MR/PR 自动评审与风险点提示", "接口文档与变更说明自动生成", "私有化部署，代码不出内网"],
-        scenes: ["日常编码与重构", "代码评审与规范检查", "技术文档维护"], benefit: "研发交付节奏更快，重复劳动交给模型。",
-        caseQuote: "私有化部署让我们敢把代码放进去，MR 自动评审帮我们拦下了不少低级问题， reviewer 的精力省下来看架构。", caseAuthor: "— 某金融科技公司 研发负责人" }
-    };
+    var INDUSTRIES = window.XXS_INDUSTRIES || {};
+
     var order = ["kefu", "marketing", "edu", "data", "retail", "rnd"];
     var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
     var d = INDUSTRIES[id] || INDUSTRIES.kefu;
 
-    indRoot.querySelector(".ind-ico").textContent = d.icon;
+    var indIco = indRoot.querySelector(".ind-ico");
+    if (indIco) {
+      var icoName = d.icon;
+      if (EMOJI_ICON[icoName]) icoName = EMOJI_ICON[icoName];
+      indIco.innerHTML = iconSvg(icoName);
+      indIco.setAttribute("aria-hidden", "true");
+    }
     indRoot.querySelector("h1").textContent = d.name;
     var nameEl = indRoot.querySelector(".ind-name");
     if (nameEl) nameEl.textContent = d.name;
@@ -310,336 +565,15 @@
       a.textContent = INDUSTRIES[k].name;
       rel.appendChild(a);
     });
+    var ih = indRoot.querySelector(".ind-hero");
+    if (ih) ih.classList.add("ready");
   }
 
   /* ---------- 客户案例详情页（case.html） ---------- */
   var caseRoot = document.querySelector(".case-detail");
   if (caseRoot) {
-    var CASES = {
-      kefu: {
-        badge: "精选案例 · 智能客服",
-        name: "某头部电商客服平台：把首响从 1.2s 降到 0.4s",
-        lead: "日均处理超千万次对话请求，原先自建的多模型接入层在晚高峰频繁超时。接入中转站后，稳定性与延迟同时改善。",
-        metrics: [{ v: "0.4s", l: "平均首响" }, { v: "99.97%", l: "可用性" }, { v: "-60%", l: "运维投入" }],
-        challenge: [
-          "晚高峰多模型并发，自建接入层频繁超时与雪崩",
-          "各厂商协议不一，每次接入新模型都要单独适配",
-          "运维团队长期被超时告警与容量规划消耗"
-        ],
-        solution: [
-          "统一接入层替换为中转站，一次对接覆盖全部模型",
-          "智能路由按健康度与延迟自动选节点，全球加速兜底",
-          "用量看板与告警下沉到中转站，运维不再轮班盯超时"
-        ],
-        results: [
-          "平均首响从 1.2s 降到 0.4s",
-          "高峰期可用性提升至 99.97%",
-          "模型接入运维投入下降约 60%"
-        ],
-        quote: "我们把复杂的模型接入交给中转站后，团队终于能专注于对话体验本身，而非半夜处理超时告警。",
-        author: "— 该平台 CTO",
-        codeLang: "Python",
-        code: `from openai import OpenAI
+    var CASES = window.XXS_CASES || {};
 
-client = OpenAI(
-    base_url="https://gateway.xxs-tech.com/v1",
-    api_key="sk-xxx",  # 中转站统一管理的一把密钥
-)
-
-# 智能路由自动选就近节点，晚高峰自动兜底
-resp = client.chat.completions.create(
-    model="auto",          # 中转站按延迟/健康度自动选模型
-    messages=[{"role": "user", "content": "我的订单到哪了？"}],
-    stream=True,
-)
-for chunk in resp:
-    print(chunk.choices[0].delta.content, end="")`,
-        codeCap: "客服场景用 stream 流式输出，首响稳定在 0.4s 附近。"
-      },
-      kb: {
-        badge: "SaaS · 智能助手",
-        name: "知识库问答产品：接入周期从 2 周缩短至 1 天",
-        lead: "面向企业的知识库问答，结合向量检索与多模型编排。借助中转站统一计量与路由，新模型上线不再阻塞产品节奏。",
-        metrics: [{ v: "1 天", l: "接入周期" }, { v: "10+", l: "可选模型" }, { v: "统一", l: "计量账单" }],
-        challenge: [
-          "每接一个模型就要改一遍后端与计费逻辑",
-          "向量与对话模型来自不同厂商，编排复杂",
-          "多团队共用一套额度，成本难以分摊"
-        ],
-        solution: [
-          "中转站统一 API，新增模型无需改动业务代码",
-          "Embedding 与对话模型经中转站统一编排与重试",
-          "子账号与项目级额度，费用按团队自动归集"
-        ],
-        results: [
-          "新模型接入周期从 2 周缩短至 1 天",
-          "可同时对比 10+ 模型选最优效果",
-          "各团队用量与成本清晰可追溯"
-        ],
-        quote: "多模型对比和计费原来要我们自己写一整套，现在基本交给中转站，产品同学能把精力放回问答质量上。",
-        author: "— 该产品 技术负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# Embedding 与对话统一走中转站，新增模型零改动
-docs = client.embeddings.create(model="text-embedding", input=chunks).data
-
-resp = client.chat.completions.create(
-    model="auto",
-    messages=[
-        {"role": "system", "content": f"基于知识库：{retrieved}"},
-        {"role": "user", "content": question},
-    ],
-)`,
-        codeCap: "Embedding 与对话模型同一套 API，切换模型不改业务代码。"
-      },
-      content: {
-        badge: "内容 · 营销生成",
-        name: "某新媒体内容平台：月度内容成本下降 35%",
-        lead: "面向多平台的营销内容生产，原先按模型单独采购额度、成本高且难核算。接入中转站后统一额度分配与按量计费，成本透明可控。",
-        metrics: [{ v: "35%", l: "月度成本↓" }, { v: "10+", l: "并行项目" }, { v: "统一", l: "额度计量" }],
-        challenge: ["多平台文案与脚本分散调用，成本难核算", "峰值创作期额度耗尽，影响交付", "模型效果对比靠人工，效率低"],
-        solution: ["中转站统一额度池，按项目细粒度分配", "用量看板实时预警，避免超额中断", "同一 Prompt 多模型 A/B，自动选优"],
-        results: ["月度内容生产成本下降约 35%", "并行项目额度冲突归零", "文案产出效率显著提升"],
-        quote: "额度统一之后，财务终于能看清每一篇内容的模型成本了。",
-        author: "— 该平台 运营负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 同一 Prompt 多模型 A/B，按项目额度计费
-for m in ["gpt-4o", "qwen-max", "deepseek-v3"]:
-    r = client.chat.completions.create(
-        model=m,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    print(m, "->", r.choices[0].message.content)`,
-        codeCap: "并行项目额度隔离，成本按项目归集。"
-      },
-      ecommerce: {
-        badge: "出海 · 多语言",
-        name: "某跨境电商出海应用：海外区域延迟 -45%",
-        lead: "面向欧美与东南亚市场，原先直连模型延迟高、体验差。依托中转站全球加速节点，多语言翻译与客服做到就近接入、稳定低延迟。",
-        metrics: [{ v: "-45%", l: "区域延迟" }, { v: "12", l: "加速节点" }, { v: "30+", l: "语言覆盖" }],
-        challenge: ["海外用户直连延迟高，跳出明显", "多语言模型分散，切换复杂", "大促期间海外流量激增易拥塞"],
-        solution: ["全球加速节点就近接入，路由自动选优", "翻译/客服模型统一 API 切换", "限流与重试兜底，高峰稳定"],
-        results: ["海外重点区域延迟下降约 45%", "多语言支持覆盖 30+ 语种", "大促高峰抖动明显减少"],
-        quote: "全球加速把海外体验拉到了国内水平，客服好评率明显回升。",
-        author: "— 该出海团队 技术负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 全球加速：按 region 就近接入
-resp = client.chat.completions.create(
-    model="auto",
-    extra_body={"region": "us-east"},  # 中转站就近节点
-    messages=[{"role": "user", "content": "Translate to EN: 这件外套怎么洗？"}],
-)`,
-        codeCap: "海外区域延迟下降约 45%。"
-      },
-      finance: {
-        badge: "金融 · 企业内嵌",
-        name: "某银行智能风控助手：通过等保合规评审",
-        lead: "对数据安全与合规要求极高，模型调用必须内网隔离、调用全程审计。中转站私有化部署满足等保与审计追溯要求。",
-        metrics: [{ v: "等保", l: "合规评审" }, { v: "内网", l: "隔离部署" }, { v: "全链路", l: "审计追溯" }],
-        challenge: ["公有云模型直连存在数据出境风险", "缺乏调用审计，合规难证明", "多模型能力需统一管控"],
-        solution: ["私有化部署，模型调用不出内网", "中转站记录全链路调用与审计日志", "统一网关管控模型权限与配额"],
-        results: ["顺利通过等保合规评审", "敏感数据零出境", "调用行为全程可追溯"],
-        quote: "私有化加审计追溯，是银行最看重的两条，中转站都满足了。",
-        author: "— 该行 风控科技部",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-# 私有化部署：调用不出内网
-client = OpenAI(base_url="http://inner-gateway.xxs-tech/v1", api_key="sk-xxx")
-
-resp = client.chat.completions.create(
-    model="auto",
-    messages=[{"role": "user", "content": "判断该笔交易是否异常"}],
-    extra_body={"audit": True},  # 全链路审计日志
-)`,
-        codeCap: "内网隔离 + 全链路审计，满足等保要求。"
-      },
-      edu: {
-        badge: "教育 · 个性化",
-        name: "在线教育辅导工具：模型成本优化 28%",
-        lead: "为不同学科动态选择最合适模型，按学生用量精细计费，让 AI 辅导既个性化又可控本。",
-        metrics: [{ v: "28%", l: "模型成本↓" }, { v: "学科级", l: "模型路由" }, { v: "按量", l: "精细计费" }],
-        challenge: ["单一模型难兼顾所有学科效果", "学生用量波动大，包月浪费", "未成年人内容需安全过滤"],
-        solution: ["按学科动态路由最优模型", "按学生实际用量精细计费", "内容安全分级，适配未成年人场景"],
-        results: ["模型综合成本优化约 28%", "学科辅导效果提升", "合规与安全达标"],
-        quote: "按学科选模型、按用量计费，成本和学习效果同时改善了。",
-        author: "— 该教育产品 负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 按学科动态路由模型，按用量精细计费
-model = route_by_subject("math")  # 数学 -> 推理强模型
-resp = client.chat.completions.create(
-    model=model,
-    messages=[{"role": "user", "content": "讲讲勾股定理"}],
-    extra_body={"safety": "minor"},  # 未成年人内容安全分级
-)`,
-        codeCap: "学科级路由 + 未成年人安全分级。"
-      },
-      dev: {
-        badge: "开发者 · 工具",
-        name: "独立开发者工具：5 分钟完成首次模型调用",
-        lead: "个人开发者验证创意最怕后端繁杂。统一 API 一行接入，无需维护多套密钥与适配，几分钟跑通首个请求。",
-        metrics: [{ v: "5 分钟", l: "首次调用" }, { v: "1 套", l: "API 接入" }, { v: "0", l: "后端维护" }],
-        challenge: ["多厂商密钥与协议繁琐", "额度与计费各自为政", "验证阶段不愿投入运维"],
-        solution: ["OpenAI 兼容统一 API", "一个密钥覆盖全部模型", "控制台一键查看用量与账单"],
-        results: ["首次模型调用 5 分钟跑通", "创意验证周期大幅缩短", "零后端维护负担"],
-        quote: "我只要写好产品逻辑，模型接入这种脏活交给中转站就行。",
-        author: "— 独立开发者",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 一行接入，5 分钟跑通首个请求
-print(client.chat.completions.create(
-    model="auto",
-    messages=[{"role": "user", "content": "Hello!"}],
-).choices[0].message.content)`,
-        codeCap: "一把密钥覆盖全部模型，零后端维护。"
-      },
-      data: {
-        badge: "数据 · 经营分析",
-        name: "经营分析 BI 平台：报表交付周期 -70%",
-        lead: "业务同学用自然语言问数替代人工取数，结果统一回流权限体系，报表从等排期变成随问随出。",
-        metrics: [{ v: "-70%", l: "报表周期" }, { v: "对话式", l: "取数方式" }, { v: "统一", l: "权限回流" }],
-        challenge: ["报表依赖数据团队排期，滞后", "业务人员不会写 SQL", "取数权限分散，易越权"],
-        solution: ["对话式取数，无需写 SQL", "模型理解语义自动生成查询", "结果回流统一权限与审计"],
-        results: ["报表交付周期缩短约 70%", "业务自助用数普及", "权限与合规可控"],
-        quote: "现在业务自己问一句就出图，数据团队终于能去做分析而不是取数。",
-        author: "— 该平台 数据负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 对话式取数：模型生成 SQL，结果回流权限体系
-sql = client.chat.completions.create(
-    model="auto",
-    messages=[{"role": "user", "content": "上月各区域 GMV 是多少？"}],
-).choices[0].message.content`,
-        codeCap: "业务人员用自然语言问数，无需写 SQL。"
-      },
-      rnd: {
-        badge: "研发 · 提效",
-        name: "代码评审助手：评审耗时 -40%",
-        lead: "嵌入现有研发工作流，自动生成 MR 评审意见与单测，私有化部署保证代码不出内网。",
-        metrics: [{ v: "-40%", l: "评审耗时" }, { v: "MR 级", l: "自动评审" }, { v: "内网", l: "代码隔离" }],
-        challenge: ["评审靠人工，瓶颈明显", "单测编写占用大量时间", "代码不能出内网"],
-        solution: ["MR 自动生成评审意见与风险点", "自动补全单元测试", "私有化部署，代码不出内网"],
-        results: ["评审平均耗时下降约 40%", "单测覆盖率提升", "研发交付节奏加快"],
-        quote: "评审意见和单测自动出来，我们只要做判断，不再重复劳动。",
-        author: "— 该团队 研发负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="http://inner-gateway.xxs-tech/v1", api_key="sk-xxx")
-
-# MR 自动评审：代码不出内网
-review = client.chat.completions.create(
-    model="auto",
-    messages=[
-        {"role": "system", "content": "你是代码评审助手，给出风险点"},
-        {"role": "user", "content": diff},
-    ],
-)`,
-        codeCap: "私有化部署，代码不出内网。"
-      },
-      game: {
-        badge: "游戏 · 互动",
-        name: "游戏 NPC 智能对话：人均对话轮次 +3×",
-        lead: "为开放世界角色接入多轮对话，按场景动态切换模型控制成本，玩家与 NPC 互动黏性显著提升。",
-        metrics: [{ v: "+3×", l: "对话轮次" }, { v: "多轮", l: "角色对话" }, { v: "动态", l: "成本路由" }],
-        challenge: ["脚本化对话呆板，玩家无感", "全量大模型成本高", "多语言本地化难"],
-        solution: ["多轮对话让 NPC 记住上下文", "按场景路由高/低价模型控成本", "统一 API 支持多语言"],
-        results: ["人均对话轮次提升约 3 倍", "玩家停留与黏性提升", "对话成本可控"],
-        quote: "NPC 会接话了之后，玩家明显更愿意聊，在线时长也上去了。",
-        author: "— 该游戏 策划负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 多轮对话让 NPC 记住上下文
-resp = client.chat.completions.create(
-    model="auto",
-    messages=history + [{"role": "user", "content": player_said}],
-)
-# 按场景路由高/低价模型控制成本`,
-        codeCap: "多轮上下文 + 动态成本路由。"
-      },
-      health: {
-        badge: "健康 · 问答",
-        name: "健康咨询助手：高风险命中拦截率 99.9%",
-        lead: "内容安全分级过滤，自动识别并转接高危诉求，全程明确提示“不替代专业诊断”，合规与安全并重。",
-        metrics: [{ v: "99.9%", l: "高危拦截" }, { v: "分级", l: "内容安全" }, { v: "不替代", l: "专业诊断提示" }],
-        challenge: ["医疗表述风险高，易误导", "高危诉求需及时转人工/专业", "合规要求明确免责"],
-        solution: ["内容安全分级过滤敏感表述", "高危意图自动识别并转接", "交互全程标注不替代专业诊断"],
-        results: ["高风险命中拦截率约 99.9%", "合规与免责清晰", "用户信任度提升"],
-        quote: "安全分级把最危险的请求拦住了，这比答对问题更重要。",
-        author: "— 该健康产品 负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-resp = client.chat.completions.create(
-    model="auto",
-    messages=[{"role": "user", "content": user_question}],
-    extra_body={"safety": "medical"},  # 内容安全分级，高危转接
-)
-# 交互全程标注：不替代专业诊断`,
-        codeCap: "内容安全分级，高风险自动转接人工。"
-      },
-      call: {
-        badge: "语音 · 外呼",
-        name: "智能外呼机器人：人工坐席投入 -50%",
-        lead: "语音识别与大模型理解联动，自动完成通知、回访与意向初筛，按需平滑转人工。",
-        metrics: [{ v: "-50%", l: "坐席投入" }, { v: "ASR+LLM", l: "联动理解" }, { v: "按需", l: "转人工" }],
-        challenge: ["通知回访重复人工，成本高", "意图识别不准，转接乱", "高峰并发压力大"],
-        solution: ["ASR 与 LLM 联动理解来电意图", "自动完成通知与意向初筛", "复杂场景平滑转人工坐席"],
-        results: ["人工坐席投入下降约 50%", "外呼并发弹性承接", "意向识别准确率提升"],
-        quote: "大部分通知和回访机器人就处理了，坐席只接真正复杂的。",
-        author: "— 该呼叫中心 运营负责人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# ASR 转写后交给 LLM 理解意图
-intent = client.chat.completions.create(
-    model="auto",
-    messages=[{"role": "user", "content": asr_text}],
-).choices[0].message.content
-# 复杂场景平滑转人工`,
-        codeCap: "ASR+LLM 联动，按需转人工。"
-      },
-      legal: {
-        badge: "法律 · 合同",
-        name: "合同审阅助手：初筛效率 +2×",
-        lead: "长上下文比对多版合同与模板，自动标注风险条款，输出审阅摘要供律师复核，人与模型分工清晰。",
-        metrics: [{ v: "+2×", l: "初筛效率" }, { v: "长上下文", l: "多版比对" }, { v: "风险", l: "条款标注" }],
-        challenge: ["合同版本多，人工比对慢", "风险条款易遗漏", "律师精力应放在判断而非通读"],
-        solution: ["长上下文比对多版合同与模板", "自动标注风险与异常条款", "输出审阅摘要供律师复核"],
-        results: ["合同初筛效率提升约 2 倍", "风险遗漏显著减少", "律师专注终审判断"],
-        quote: "模型先把雷点标出来，我们做最终判断，分工很舒服。",
-        author: "— 该律所 合伙人",
-        codeLang: "Python",
-        code: `from openai import OpenAI
-client = OpenAI(base_url="https://gateway.xxs-tech.com/v1", api_key="sk-xxx")
-
-# 长上下文比对多版合同，标注风险条款
-review = client.chat.completions.create(
-    model="auto",  # 自动选长上下文模型
-    messages=[
-        {"role": "user", "content": f"对比以下合同与模板，标注风险：{contract}"},
-    ],
-)`,
-        codeCap: "长上下文模型自动比对，输出风险摘要。"
-      }
-    };
     var caseOrder = ["kefu", "kb", "content", "ecommerce", "finance", "edu", "dev", "data", "rnd", "game", "health", "call", "legal"];
     var cid = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
     var cd = CASES[cid] || CASES.kefu;
@@ -698,6 +632,73 @@ review = client.chat.completions.create(
         crel.appendChild(a);
       });
     }
+    var ih = caseRoot.querySelector(".ind-hero");
+    if (ih) ih.classList.add("ready");
+  }
+
+  /* ---------- 代码块一键复制 ---------- */
+  function setupCopyButtons() {
+    document.querySelectorAll(".code-card").forEach(function (el) {
+      if (el.querySelector(".copy-btn")) return;
+      var code = el.querySelector("pre code");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.setAttribute("aria-label", "复制代码");
+      btn.textContent = "复制";
+      function fallbackCopy() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = code ? code.textContent : el.textContent;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          document.execCommand("copy"); document.body.removeChild(ta);
+          done();
+        } catch (e) { btn.textContent = "复制失败"; }
+      }
+      function done() {
+        btn.textContent = "已复制"; btn.classList.add("copied");
+        setTimeout(function () { btn.textContent = "复制"; btn.classList.remove("copied"); }, 1600);
+      }
+      btn.addEventListener("click", function () {
+        var val = code ? code.textContent : el.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done, fallbackCopy);
+        } else { fallbackCopy(); }
+      });
+      el.appendChild(btn);
+    });
+  }
+
+  /* ---------- 数字滚动动画 ---------- */
+  function animateCountUp() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var nums = document.querySelectorAll(".hero-stats .num, .stat-band .num");
+    if (!nums.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target; io.unobserve(el);
+        var txt = el.getAttribute("data-origin") || el.textContent;
+        var m = txt.match(/^(\D*)([\d,]*\.?\d+)(\D*)$/);
+        if (!m) return;
+        var prefix = m[1], suffix = m[3];
+        var target = parseFloat(m[2].replace(/,/g, ""));
+        var decimals = (m[2].split(".")[1] || "").length;
+        var dur = 1100, start = null;
+        function fmt(v) { return decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US"); }
+        function step(ts) {
+          if (!start) start = ts;
+          var p = Math.min((ts - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + fmt(target * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = prefix + fmt(target) + suffix;
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.4 });
+    nums.forEach(function (el) { el.setAttribute("data-origin", el.textContent); io.observe(el); });
   }
 
   /* ---------- 回到顶部 + 导航滚动态 ---------- */
@@ -720,4 +721,13 @@ review = client.chat.completions.create(
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  setupCopyButtons();
+  animateCountUp();
+
+  /* ---------- 无障碍：装饰性 emoji 图标对屏幕阅读器隐藏 ---------- */
+  [".card .ic", ".float-chip .ic", ".case-card .ico", ".dev-item .ic",
+   ".contact-info .ic", ".ind-ico", ".model-card .ic"].forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) { el.setAttribute("aria-hidden", "true"); });
+  });
 })();

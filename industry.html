@@ -5,41 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>行业方案 · 小学生科技有限公司</title>
   <meta name="description" content="小学生科技 Token 中转站行业解决方案：智能客服、内容营销、智能教育、数据分析、电商导购、研发提效。" />
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mm1" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="小学生科技" />
+  <meta property="og:title" content="行业方案 · 小学生科技有限公司" />
+  <meta property="og:description" content="小学生科技 Token 中转站行业解决方案：智能客服、内容营销、智能教育、数据分析、电商导购、研发提效。" />
+  <meta property="og:image" content="assets/img/hero-relay.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="行业方案 · 小学生科技有限公司" />
+  <meta name="twitter:description" content="小学生科技 Token 中转站行业解决方案：智能客服、内容营销、智能教育、数据分析、电商导购、研发提效。" />
+  <script>document.documentElement.classList.add('js');</script>
 </head>
-<body>
+<body data-nav="products">
 
   <!-- Header -->
-  <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="index.html">
-        <img class="logo" src="assets/logo.svg" alt="小学生科技" />
-        <span>小学生科技<small>Xiaoxuesheng Tech</small></span>
-      </a>
-      <nav class="nav-links" id="nav-links">
-        <a href="index.html">首页</a>
-        <a href="about.html">关于我们</a>
-        <a href="products.html">产品服务</a>
-        <a href="news.html">新闻动态</a>
-        <a href="cases.html">客户案例</a>
-        <a href="contact.html">联系我们</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="btn btn-primary" href="contact.html">立即咨询</a>
-        <button class="nav-toggle" aria-label="菜单"><span></span></button>
-      </div>
-    </div>
-  </header>
+  <header id="siteHeader" class="site-header"></header>
 
   <!-- Industry detail (内容由 main.js 按 ?id= 渲染) -->
   <main class="ind-detail">
     <section class="ind-hero">
       <div class="container">
         <div class="crumb"><a href="products.html">产品服务</a> / <a href="products.html#solutions">行业方案</a> / <span class="ind-name">行业方案</span></div>
-        <div class="ind-ico">💡</div>
+        <div class="ind-ico" data-icon="bulb"></div>
         <h1>行业方案</h1>
         <p class="lead">为不同业务场景而生的 AI 接入方案。</p>
+        <noscript><div class="noscript-note">本页方案内容需 JavaScript 渲染，请开启 JavaScript 以查看完整详情。</div></noscript>
       </div>
     </section>
 
@@ -59,7 +50,7 @@
             <blockquote class="case-quote">
               <span class="case-mark" aria-hidden="true">“</span>
               <p class="case-text"></p>
-              <footer class="case-author"></footer>
+              <footer id="siteFooter" class="site-footer"></footer>
             </blockquote>
           </div>
         </div>
@@ -128,16 +119,17 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 小学生科技有限公司 · 保留所有权利</span>
+        <span>© 2026 小学生科技有限公司 · 保留所有权利 · 鲁ICP备20260001号</span>
         <div class="links">
-          <a href="#">隐私政策</a>
-          <a href="#">服务条款</a>
-          <a href="#">ICP备案</a>
+          <a href="privacy.html">隐私政策</a>
+          <a href="terms.html">服务条款</a>
+          <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">ICP备案</a>
         </div>
       </div>
     </div>
   </footer>
 
+  <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
