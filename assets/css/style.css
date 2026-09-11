@@ -600,11 +600,11 @@ a.card { display: block; color: inherit; }
 .filters { display: flex; gap: var(--s-2); justify-content: center; flex-wrap: wrap; margin-bottom: var(--s-6); }
 .chip {
   padding: 8px 18px; border-radius: var(--radius-pill);
-  border: none; background: var(--c-bg-muted);
+  border: 1px solid var(--c-border-light); background: var(--c-surface);
   color: var(--c-text-secondary); font-size: var(--fs-sm); font-weight: 500; cursor: pointer;
   transition: .18s ease;
 }
-.chip:hover { background: var(--c-hover); color: var(--c-text); }
+.chip:hover { border-color: var(--c-border); background: var(--c-hover); color: var(--c-text); }
 .chip.active { background: var(--c-text); color: var(--c-primary-ink); }
 
 .news-list { display: grid; gap: var(--s-3); }
@@ -768,13 +768,13 @@ a.card { display: block; color: inherit; }
 .ind-related { display: flex; flex-wrap: wrap; gap: 10px; }
 .ind-related a {
   padding: 8px 16px; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 500;
-  background: var(--c-bg-muted); color: var(--c-text-secondary);
+  border: 1px solid var(--c-border-light); background: var(--c-surface); color: var(--c-text-secondary);
   transition: background .18s ease;
 }
-.ind-related a:hover { background: var(--c-hover); color: var(--c-text); }
+.ind-related a:hover { border-color: var(--c-border); background: var(--c-hover); color: var(--c-text); }
 .case-quote {
   position: relative; margin: 0; padding: 24px 26px 20px;
-  border-radius: var(--radius); background: var(--c-bg-soft);
+  border-radius: var(--radius); background: var(--c-surface);
   border: 1px solid var(--c-border-light);
 }
 .case-quote .case-mark {
