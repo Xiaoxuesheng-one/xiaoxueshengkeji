@@ -458,16 +458,27 @@
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        el.classList.add("in");
+        io.unobserve(el);
+        // 淡入结束后清掉错峰延迟，避免影响后续 hover 过渡手感
+        setTimeout(function () { el.style.transitionDelay = ""; }, 1000);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
 
     revealEls.forEach(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.top >= vh - 1) { el.classList.add("reveal"); io.observe(el); }
+      if (r.top >= vh - 1) {
+        el.classList.add("reveal");
+        // 同组元素错峰淡入（每项 +60ms，最多 5 档），避免整块一起跳出
+        var peers = Array.prototype.filter.call(el.parentNode.children, function (c) {
+          return c.classList.contains("reveal");
+        });
+        var idx = peers.indexOf(el);
+        if (idx > 0) el.style.transitionDelay = Math.min(idx, 5) * 60 + "ms";
+        io.observe(el);
+      }
     });
   } else {
     revealEls.forEach(function (el) { el.classList.add("reveal", "in"); });
