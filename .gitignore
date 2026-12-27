@@ -2,9 +2,29 @@
 __pycache__/
 *.pyc
 
-# 用户提交的留言数据（含个人信息，不入库）
-data/submissions.json
+# 本地服务运行时数据（留言含个人信息、访问日志、归档），一律不入库
+data/
 
 # 本地服务运行日志
 .server-*.log
+tools/_e2e_server.log
+
+# 工作辅助 / 浏览器与截图产物（含个人会话数据，绝不入库）
 .workbuddy/
+shots/
+_edge_profile/
+
+# 旧版基线副本（审计用历史快照，非当前站点内容）
+_audit-baseline/
+
+# 外部工具中间产物与会话临时文件
+prompt-packet.json
+request.txt
+.ptc-repl*.js
+
+# 通用临时 / 系统文件
+*.bak
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store

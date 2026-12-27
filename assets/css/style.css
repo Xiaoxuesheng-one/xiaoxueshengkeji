@@ -14,8 +14,8 @@
 
   --c-text: #181e25;
   --c-text-secondary: #5c6470;
-  --c-text-muted: #747b86;
-  --c-text-soft: #8d949e;
+  --c-text-muted: #626a76;
+  --c-text-soft: #6b7280;
 
   --c-primary: #181e25;
   --c-primary-dark: #0f141a;
@@ -235,7 +235,8 @@ button { font-family: inherit; }
 }
 .hero-banner-visual {
   position: absolute; inset: 0;
-  background: url("img/hero-relay.png") center/cover no-repeat;
+  /* 相对路径以本 CSS 文件为基准，需向上跳一级才能到 assets/img/ */
+  background: url("../img/hero-relay.webp") center/cover no-repeat;
   z-index: 0;
 }
 /* 鼠标跟随光晕：跟随指针的柔和品牌色光斑（JS 写入 --mx/--my） */
@@ -735,7 +736,7 @@ a.card { display: block; color: inherit; }
   border-radius: var(--radius-sm);
   padding: 14px 18px;
   font-size: var(--fs-sm);
-  color: var(--c-text-muted);
+  color: var(--c-text-secondary);
   margin-bottom: 34px;
 }
 
@@ -1136,4 +1137,140 @@ a.card { display: block; color: inherit; }
   .stat-band .num { font-size: 32px; }
   .model-grid, .grid-3, .grid-4, .steps { grid-template-columns: 1fr; }
   .btn { padding: 13px 20px; }
+}
+
+/* ============================================================
+   工具类与无障碍（2026-12-18 轮：内联样式收编 / skip-link / 蜜罐）
+   追加在文件末尾：同特异性下后写优先，可稳定覆盖前面的 .section 等规则
+   ============================================================ */
+
+/* 跳到主要内容：默认移出视口，键盘聚焦时出现 */
+.skip-link {
+  position: fixed; top: 0; left: -9999px; z-index: 300;
+  background: var(--c-accent); color: #fff;
+  padding: 10px 18px; border-radius: 0 0 10px 0;
+  font-size: var(--fs-base); font-weight: 500;
+}
+.skip-link:focus { left: 0; }
+#main:focus { outline: none; }
+
+/* 蜜罐字段：屏幕与键盘都不可见，仅机器人会填 */
+.hp-field {
+  position: absolute; left: -9999px; top: -9999px;
+  width: 1px; height: 1px; overflow: hidden;
+}
+
+/* 间距/尺寸工具类（替代散落各页的内联 style） */
+.u-pt0 { padding-top: 0; }
+.u-pt30 { padding-top: 30px; }
+.u-pt120 { padding-top: 120px; }
+.u-mt8 { margin-top: 8px; }
+.u-mt14 { margin-top: 14px; }
+.btn-block { width: 100%; justify-content: center; }
+.container-narrow { max-width: 860px; }
+.link-ink { color: var(--c-primary-dark); }
+.h-16 { font-size: 16px; }
+
+/* 静态案例详情页：与 .case-detail 相同的版式微调（静态页不挂 case-detail，
+   避免 main.js 把已渲染内容再渲染一遍造成重复） */
+.case-static .case-metrics { margin-top: var(--s-5); max-width: 460px; }
+.case-static .ind-hero { padding-bottom: var(--s-2); }
+
+/* 404 页 */
+.notfound {
+  min-height: 100vh; display: grid; place-items: center;
+  text-align: center; padding: 120px 0;
+}
+.notfound h1 { font-size: 72px; font-weight: 800; letter-spacing: -0.02em; margin: 18px 0 14px; }
+.notfound .lead { margin: 0 auto 34px; max-width: 480px; }
+.notfound .hero-cta { justify-content: center; }
+
+/* 隐私政策 / 服务条款页 */
+.legal-crumb { color: var(--c-text-soft); font-size: var(--fs-base); margin-bottom: 18px; }
+.legal-h1 { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; margin: 14px 0 10px; }
+.legal-updated { color: var(--c-text-soft); font-size: var(--fs-base); margin-bottom: 26px; }
+
+/* ---------------- 视觉增强：品牌色光感与更清晰的交互层次 ---------------- */
+.btn-primary {
+  background: linear-gradient(115deg, #202735 0%, #3f50c8 100%);
+  box-shadow: 0 7px 18px rgba(60, 76, 190, .18);
+  transition: background .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.btn-primary:hover {
+  background: linear-gradient(115deg, #18202d 0%, #4d5fff 100%);
+  box-shadow: 0 10px 24px rgba(60, 76, 190, .27);
+  transform: translateY(-1px);
+}
+.hero-banner {
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 0 28px 70px -48px rgba(34, 47, 99, .38);
+  background:
+    radial-gradient(60% 80% at 88% 8%, rgba(91, 108, 255, .14), transparent 72%),
+    linear-gradient(135deg, #f8f9fc, #f1f4f9);
+}
+.hero-banner::after {
+  background: linear-gradient(90deg,
+    rgba(247,248,250,.97) 0%, rgba(247,248,250,.90) 35%,
+    rgba(247,248,250,.34) 66%, rgba(247,248,250,.05) 100%);
+}
+.hero h1 .grad {
+  background: linear-gradient(105deg, #596bff 4%, #7984ff 48%, #43a8d7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.glass-card {
+  border: 1px solid rgba(255, 255, 255, .72);
+  box-shadow: 0 24px 64px -28px rgba(17, 25, 50, .58),
+    0 0 36px rgba(91, 108, 255, .12);
+  transform: perspective(1100px) rotateY(-2deg);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.hero-banner:hover .glass-card {
+  transform: perspective(1100px) rotateY(0) translateY(-3px);
+  box-shadow: 0 30px 70px -28px rgba(17, 25, 50, .62),
+    0 0 48px rgba(91, 108, 255, .18);
+}
+.terminal {
+  background: linear-gradient(145deg, #151923, #10131a 70%);
+}
+.hero + .section { padding-top: 48px; }
+.showcase-visual img {
+  box-shadow: 0 22px 54px -38px rgba(30, 45, 90, .46);
+  transition: transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .45s ease;
+}
+.showcase-visual:hover img {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow: 0 30px 62px -38px rgba(30, 45, 90, .52);
+}
+.card, .case-card, .news-card {
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.card:hover, .case-card:hover, .news-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(91, 108, 255, .24);
+  box-shadow: 0 18px 44px -28px rgba(54, 69, 145, .34);
+}
+
+@media (max-width: 960px) {
+  .glass-card { transform: none; }
+  .hero-banner:hover .glass-card { transform: translateY(-2px); }
+}
+@media (max-width: 720px) {
+  .hero-banner { border-radius: 20px; }
+  .hero-banner::after {
+    background: linear-gradient(180deg, rgba(247,248,250,.82), rgba(247,248,250,.96) 46%, rgba(247,248,250,.98));
+  }
+  .hero + .section { padding-top: 36px; }
+  .glass-card { box-shadow: 0 18px 42px -26px rgba(17, 25, 50, .5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-card, .showcase-visual img, .card, .case-card, .news-card,
+  .btn-primary { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .notfound h1 { font-size: 44px; }
+  .legal-h1 { font-size: 30px; }
 }

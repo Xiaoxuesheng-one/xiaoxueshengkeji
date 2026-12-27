@@ -5,7 +5,13 @@
   // 标记 JS 可用：CSS 里的 .js 渐进增强规则（如 .js .ind-hero 渐显）依赖此祖先类
   document.documentElement.classList.add("js");
 
-  /* ---------- 公共头尾注入（单一来源，消除各页面重复） ---------- */
+  // 页面加载时间（脚本执行即视为加载完成）：联系表单的 ts 字段必须发送该值，
+  // 服务端据此校验停留时长；若发送提交时刻的时间戳会被误判为机器人而静默丢弃
+  var PAGE_TS = new Date().toISOString();
+
+  /* ---------- 公共头尾（静态 HTML 为准，JS 仅做空页兜底注入） ----------
+     2026-12-18 起头尾已静态写入各页面（SEO / 无 JS 可用），
+     这里只在目标容器为空时注入，保证新页面忘写头尾也能正常工作。 */
   function setupChrome() {
     var NAV = [
       ["index.html", "首页"], ["about.html", "关于我们"], ["products.html", "产品服务"],
@@ -19,7 +25,7 @@
     }).join("");
 
     var header = document.getElementById("siteHeader");
-    if (header) {
+    if (header && !header.innerHTML.trim()) {
       header.innerHTML =
         '<div class="container nav">' +
           '<a class="brand" href="index.html">' +
@@ -35,7 +41,7 @@
     }
 
     var footer = document.getElementById("siteFooter");
-    if (footer) {
+    if (footer && !footer.innerHTML.trim()) {
       footer.innerHTML =
         '<div class="container">' +
           '<div class="footer-grid">' +
@@ -62,7 +68,7 @@
             '</div>' +
           '</div>' +
           '<div class="footer-bottom">' +
-            '<span>© 2026 小学生科技有限公司 · 保留所有权利 · 鲁ICP备20260001号</span>' +
+            '<span>© 2026 小学生科技有限公司 · 保留所有权利 · 粤ICP备20260001号</span>' +
             '<div class="links">' +
               '<a href="privacy.html">隐私政策</a>' +
               '<a href="terms.html">服务条款</a>' +
@@ -200,11 +206,17 @@
     ];
 
     var frame = 0;
-    var metrics = {
-      p50: document.querySelector('[data-metric="p50"]'),
-      p99: document.querySelector('[data-metric="p99"]'),
-      qps: document.querySelector('[data-metric="qps"]')
-    };
+
+    // 省电：标签页在后台或终端滚出视口时暂停打字，回到视口自动续播
+    var tabHidden = document.hidden;
+    var inView = true;
+    function paused() { return tabHidden || !inView; }
+    document.addEventListener("visibilitychange", function () { tabHidden = document.hidden; });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+      }, { threshold: 0 }).observe(el);
+    }
 
     function render(parts) {
       el.innerHTML = parts.map(function (p) {
@@ -217,6 +229,7 @@
       var pi = 0, ci = 0;
       var buffer = [];
       function step() {
+        if (paused()) { setTimeout(step, 400); return; }
         if (pi >= parts.length) { done(); return; }
         var part = parts[pi];
         var text = part.s;
@@ -233,23 +246,16 @@
       step();
     }
 
-    function jitterMetrics() {
-      if (metrics.p50) metrics.p50.textContent = String(52 + Math.floor(Math.random() * 18));
-      if (metrics.p99) metrics.p99.textContent = String(120 + Math.floor(Math.random() * 50));
-      if (metrics.qps) metrics.qps.textContent = (1.0 + Math.random() * 0.5).toFixed(1) + "k";
-    }
-
     function loop() {
+      if (paused()) { setTimeout(loop, 800); return; }
       typeParts(frames[frame % frames.length], function () {
         frame += 1;
-        jitterMetrics();
         setTimeout(loop, 2600);
       });
     }
 
     // 首屏进入后再启动，避免干扰首屏绘制
     setTimeout(loop, 600);
-    setInterval(jitterMetrics, 2800);
   })();
 
   /* ---------- 移动端导航 ---------- */
@@ -367,15 +373,25 @@
     var okBox = document.getElementById("form-ok");
     var errBox = document.getElementById("form-err");
     var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // 成功 / 失败提示对屏幕阅读器可感知
+    if (okBox) okBox.setAttribute("role", "status");
+    if (errBox) errBox.setAttribute("role", "alert");
 
     function setError(field, msg) {
       var wrap = field.closest(".field");
       wrap.classList.add("invalid");
       var err = wrap.querySelector(".err");
-      if (err && msg) err.textContent = msg;
+      if (err) {
+        if (msg) err.textContent = msg;
+        // 错误信息与输入框建立可访问关联，屏幕阅读器可感知
+        if (!err.id) err.id = "err-" + (field.id || "f");
+        field.setAttribute("aria-describedby", err.id);
+      }
+      field.setAttribute("aria-invalid", "true");
     }
     function clearError(field) {
       field.closest(".field").classList.remove("invalid");
+      field.removeAttribute("aria-invalid");
     }
 
     form.addEventListener("submit", function (e) {
@@ -405,16 +421,24 @@
       submitBtn.classList.add("loading");
       submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> 提交中…';
 
+      // 15s 超时兜底：服务端无响应时恢复按钮并提示，避免永远停在"提交中"
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+
       fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({
           name: name.value.trim(),
+          // 蜜罐字段：正常应为空；服务端收到非空值即判定机器人（假成功但不落库）
+          website: (form.querySelector("#website") || { value: "" }).value.trim(),
           phone: form.querySelector("#phone").value.trim(),
           email: email.value.trim(),
           topic: form.querySelector("#topic").value,
           message: msg.value.trim(),
-          ts: new Date().toISOString()
+          // 发送页面加载时间而非提交时刻：服务端以「加载→提交」的停留时长识别脚本直灌
+          ts: PAGE_TS
         })
       })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -430,12 +454,14 @@
           }
         })
         .catch(function (err) {
+          var hint = (err && err.name === "AbortError") ? "请求超时" : ((err && err.message) || "提交失败");
           if (errBox) {
-            errBox.textContent = "提交失败：" + err.message + "（请稍后重试，或直接邮件联系 hello@xxs-tech.com）";
+            errBox.textContent = "提交失败：" + hint + "（请稍后重试，或直接邮件联系 hello@xxs-tech.com）";
             errBox.style.display = "block";
           }
         })
         .finally(function () {
+          if (timer) clearTimeout(timer);
           submitBtn.disabled = false;
           submitBtn.classList.remove("loading");
           submitBtn.innerHTML = original;
@@ -528,13 +554,15 @@
   }
 
   /* ---------- 行业方案详情页（industry.html） ---------- */
-  var indRoot = document.querySelector(".ind-detail");
+  // 注意排除 .case-detail：case.html 的 <main> 同时带两个类，行业块若在案例页运行
+  // 会在缺失的 .ind-points 上抛错，导致案例详情块（其后的代码）永远不执行
+  var indRoot = document.querySelector(".ind-detail:not(.case-detail)");
   if (indRoot) {
     var INDUSTRIES = window.XXS_INDUSTRIES || {};
 
     var order = ["kefu", "marketing", "edu", "data", "retail", "rnd"];
     var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
-    var d = INDUSTRIES[id] || INDUSTRIES.kefu;
+    var d = Object.prototype.hasOwnProperty.call(INDUSTRIES, id) ? INDUSTRIES[id] : INDUSTRIES.kefu;
 
     var indIco = indRoot.querySelector(".ind-ico");
     if (indIco) {
@@ -572,7 +600,8 @@
     order.forEach(function (k) {
       if (k === id) return;
       var a = document.createElement("a");
-      a.href = "industry.html?id=" + k;
+      // 全站已统一为静态详情页形态，相关方案链接指向 industry-{id}.html
+      a.href = "industry-" + k + ".html";
       a.textContent = INDUSTRIES[k].name;
       rel.appendChild(a);
     });
@@ -587,7 +616,8 @@
 
     var caseOrder = ["kefu", "kb", "content", "ecommerce", "finance", "edu", "dev", "data", "rnd", "game", "health", "call", "legal"];
     var cid = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || "kefu";
-    var cd = CASES[cid] || CASES.kefu;
+    // 同 industry：只接受数据自身的键，防原型链取值打崩页面
+    var cd = Object.prototype.hasOwnProperty.call(CASES, cid) ? CASES[cid] : CASES.kefu;
 
     var badgeEl = caseRoot.querySelector(".case-badge");
     if (badgeEl) badgeEl.textContent = cd.badge;
@@ -638,7 +668,8 @@
       caseOrder.forEach(function (k) {
         if (k === cid) return;
         var a = document.createElement("a");
-        a.href = "case.html?id=" + k;
+        // 全站已统一为静态详情页形态，相关案例链接指向 case-{id}.html
+        a.href = "case-" + k + ".html";
         a.textContent = CASES[k].name.split("：")[0];
         crel.appendChild(a);
       });
