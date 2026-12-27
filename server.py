@@ -122,7 +122,7 @@ SMTP_TO = [x.strip() for x in os.environ.get("XXS_NOTIFY_SMTP_TO", "").split(","
 # 反代后的真实 IP：仅在显式信任代理时解析 X-Forwarded-For，防止客户端伪造
 TRUST_PROXY = os.environ.get("XXS_TRUST_PROXY", "") == "1"
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 START_TIME = time.time()
 
 # 可做 gzip 压缩的文本类后缀与最小压缩阈值

@@ -3,6 +3,33 @@
 本文件记录本项目所有值得关注的变更。版本号与提交备注约定见 [README.md](README.md) 的「版本与提交规范」一节；
 变更条目按版本倒序排列，最新版本在前。
 
+## v1.2 - 2026-12-27
+
+合并页面语义结构、样式修复与缓存/版本管理三类改动；无任何业务逻辑变更。
+
+### 变更
+
+- **页面语义结构**（404 / about / cases / contact / index / news / privacy / products / terms.html）：
+  主内容包裹 `<main id="main" tabindex="-1">`，原挂在内层 `<section>` 上的 `id` 与 `tabindex` 移至 `<main>`；
+  子页 hero 主标题（about / cases / contact / news / products）由 `<h2>` 提升为 `<h1>`
+- **assets/css/style.css**：
+  文件末尾追加的「视觉增强」覆盖块合并回基础规则（btn-primary 渐变、hero-banner 渐变、glass-card 3D 倾斜、
+  card / news-item hover 抬升等），选择器统一为 `.news-item`；
+  字号刻度上调一档（`--fs-2xs` 11→12px … `--fs-2xl` 20→21px），body 行高 1.65→1.7；
+  修复品牌条错位：`.section-head` / `.page-hero .section-head` 移除 `max-width`，宽度限制下放到文本子元素
+  （`.tag / h1 / h2 / p` + `margin-inline: auto`，置于 margin 简写规则之后方能生效），
+  `hero-strip` 不再被父级限宽挤成 4+2 折行；`hero-strip` 增加 `row-gap: 16px`，
+  并在 `@media (max-width: 1080px)` 下去除竖分隔线，避免折行行首挂"断头线"
+- **缓存破决与版本字符串**（30 个根目录 HTML）：资源查询串 `?v=mm8` 一步升至 `?v=1.2`
+  （css / js 同槽位），页面内版本字符串即反映发布版本，并破除浏览器 24 小时静态资源缓存；
+  server.py 代码内版本字符串 `APP_VERSION` 由 1.1.0 升至 **1.2.0**
+- **README.md**：版本行更新为 v1.2
+
+### 说明
+
+- 版本号 1.2 的落点：页面内资源版本串 `?v=1.2`、server.py 的 `APP_VERSION`、本更新日志、README 版本行
+- products 页品牌条现为单行六项居中；cases / contact / news 等同样使用 hero-strip 的页面已回归检查正常
+
 ## v1.1 - 2026-12-27
 
 全站模型版本刷新为各厂商最新世代（以厂商官网 / 官方文档与主流模型平台公开信息核对，检索截至 2026-12-27）。
