@@ -181,19 +181,19 @@
       [
         { t: "c-com", s: "# 一行代码，接入全部模型" },
         { t: "c-key", s: "POST" }, { t: "", s: " https://api.xxs-tech.com/v1/chat" },
-        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"gpt-5.6-sol"' }, { t: "", s: "," },
+        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"gpt-6.3-astra"' }, { t: "", s: "," },
         { t: "", s: "  " }, { t: "c-key", s: '"token"' }, { t: "", s: ": " }, { t: "c-str", s: '"sk-xxxx"' },
         { t: "", s: "\n\n" },
-        { t: "c-ok", s: "→ 200 OK · 已路由至 Sol / us-east" },
+        { t: "c-ok", s: "→ 200 OK · 已路由至 Astra / us-east" },
         { t: "c-ok", s: "→ 耗时 58ms · 余额 ¥128.50" }
       ],
       [
         { t: "c-com", s: "# 切换模型，业务侧零改动" },
         { t: "c-key", s: "POST" }, { t: "", s: " https://api.xxs-tech.com/v1/chat" },
-        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"deepseek-v4-pro"' }, { t: "", s: "," },
+        { t: "", s: "  " }, { t: "c-key", s: '"model"' }, { t: "", s: ": " }, { t: "c-str", s: '"deepseek-v4.1-flash"' }, { t: "", s: "," },
         { t: "", s: "  " }, { t: "c-key", s: '"stream"' }, { t: "", s: ": " }, { t: "c-str", s: "true" },
         { t: "", s: "\n\n" },
-        { t: "c-ok", s: "→ 200 OK · 已路由至 DS-V4 / cn-north" },
+        { t: "c-ok", s: "→ 200 OK · 已路由至 DS-V4.1 / cn-north" },
         { t: "c-ok", s: "→ 首包 41ms · Token ¥0.005/1K" }
       ],
       [

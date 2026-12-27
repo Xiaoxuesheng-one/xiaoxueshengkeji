@@ -1,6 +1,6 @@
 # 小学生科技 · 企业官网
 
-当前版本：**v1.0**（Git 标签）｜许可证：**MIT**（见 [LICENSE](LICENSE)）｜变更历史：[CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.1**（Git 标签）｜许可证：**MIT**（见 [LICENSE](LICENSE)）｜变更历史：[CHANGELOG.md](CHANGELOG.md)
 
 「小学生科技有限公司」企业官网静态站点，附带一个仅用 Python 标准库实现的本地服务：
 静态文件托管 + 联系表单后端（`POST /api/contact`），无需任何第三方依赖。

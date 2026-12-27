@@ -85,7 +85,7 @@
 client = OpenAI(base_url=&quot;https://api.xxs-tech.com/v1&quot;, api_key=&quot;sk-xxx&quot;)
 
 # 同一 Prompt 多模型 A/B，按项目额度计费
-for m in [&quot;gpt-5.6-sol&quot;, &quot;qwen3.8&quot;, &quot;deepseek-v4-pro&quot;]:
+for m in [&quot;gpt-6.3-astra&quot;, &quot;qwen4-max&quot;, &quot;deepseek-v4.1-flash&quot;]:
     r = client.chat.completions.create(
         model=m,
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
